@@ -6,7 +6,6 @@ using UnityEngine.UI;
 public class ScoreController : MonoBehaviour
 {
     [SerializeField] private PlaneController planeController;
-    [SerializeField] private BuildingSpawner buildingSpawner;
     [SerializeField] private Text scoreText;
 
     private bool canPlay;
