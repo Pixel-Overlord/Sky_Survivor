@@ -14,6 +14,11 @@ using UnityEngine;
  * attitude is derived from the velocity it actually has: bank into the turn,
  * pitch into the climb, a little yaw to follow through.
  *
+ * On top of that the plane carries the tunnel's own sideways drift, so a centred
+ * stick holds station in the *cave* rather than in the world. Without it the
+ * whole steering budget went on cancelling the bend and the plane read as flying
+ * straight while the cave went somewhere else.
+ *
  * Rotation is visual only. The Rigidbody keeps FreezeRotation so physics never
  * spins the plane; the transform is turned directly, and the collider banks with
  * it, which is what a real aircraft's silhouette does anyway.
@@ -37,6 +42,14 @@ public class PlaneController : MonoBehaviour
     [Tooltip("Yaw baked into the model so it faces the way it flies. This mesh is authored backwards, hence 180.")]
     [SerializeField] private float modelYawOffset = 180f;
 
+    [Header("Path following")]
+    [Tooltip("The cave whose centre line the plane rides. Found in the scene if left empty.")]
+    [SerializeField] private CaveGenerator cave;
+    [Tooltip("1 tracks the tunnel's bend exactly, 0 flies straight down world +Z.")]
+    [SerializeField, Range(0f, 1f)] private float pathFollow = 1f;
+    [Tooltip("How close to the rock counts as hitting it. Roughly the half span of the aircraft.")]
+    [SerializeField] private float hullRadius = 1.5f;
+
     private Rigidbody rb;
 
     private Vector2 stick;
@@ -47,6 +60,9 @@ public class PlaneController : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+
+        if (cave == null)
+            cave = FindObjectOfType<CaveGenerator>();
 
         // The flight model owns the motion completely - nothing here wants
         // gravity, physics driven rotation, or a frame of interpolation lag.
@@ -77,6 +93,14 @@ public class PlaneController : MonoBehaviour
             return;
 
         Move();
+
+        // The tunnel wall has no collider - it is a streamed mesh and cooking one
+        // twice a second is the sort of thing that hitches a WebGL build. Instead
+        // the generator is asked directly, against the same profile the visible
+        // rock was built from, so this agrees with what the player can see and
+        // cannot be flown through at speed.
+        if (cave != null && cave.IsOutsideTunnel(rb.position, hullRadius))
+            GameManager.Instance.GameOver();
     }
 
     private void Move()
@@ -89,13 +113,42 @@ public class PlaneController : MonoBehaviour
             target,
             1f - Mathf.Exp(-responsiveness * Time.fixedDeltaTime));
 
-        rb.velocity = new Vector3(steerVelocity.x, steerVelocity.y, forwardSpeed);
+        // The drift is added outside the ease on purpose: the easing is there to
+        // smooth the player's intent, not to lag behind the geometry.
+        Vector3 drift = PathDrift();
+
+        rb.velocity = new Vector3(
+            steerVelocity.x + drift.x,
+            steerVelocity.y + drift.y,
+            forwardSpeed);
+    }
+
+    /*
+     * The tunnel bends by Derivative(z) lateral units per unit of forward travel,
+     * so covering forwardSpeed every second means the centre line slides sideways
+     * by this much every second. Matching it exactly means the stick commands an
+     * offset from the centre line instead of a position in the world - let go and
+     * the plane keeps whatever offset it had, it does not snap back.
+     */
+    private Vector3 PathDrift()
+    {
+        if (cave == null || pathFollow <= 0f)
+            return Vector3.zero;
+
+        Vector3 slope = cave.Path.Derivative(rb.position.z);
+
+        return new Vector3(slope.x, slope.y, 0f) * (forwardSpeed * pathFollow);
     }
 
     /*
      * Attitude follows the velocity rather than the stick, so the plane rolls
      * out of a turn as it settles instead of snapping upright the instant the
      * key is released.
+     *
+     * Bank and pitch are measured in the tunnel's frame, the same frame the
+     * camera sits in, so the plane does not look tilted against the walls when
+     * the cave itself is turning. The stick still owns the attitude - the cave
+     * bending underneath the plane must not read as the player banking.
      *
      * The model offset is applied last, in the plane's own space, so the bank
      * and pitch signs stay correct no matter which way the mesh was authored.
@@ -110,7 +163,11 @@ public class PlaneController : MonoBehaviour
             rollRatio * yawIntoTurn,
             -rollRatio * maxBankAngle);
 
-        Quaternion desired = attitude * Quaternion.Euler(0f, modelYawOffset, 0f);
+        Quaternion frame = cave != null
+            ? cave.Path.Rotation(transform.position.z)
+            : Quaternion.identity;
+
+        Quaternion desired = frame * attitude * Quaternion.Euler(0f, modelYawOffset, 0f);
 
         transform.rotation = Quaternion.Slerp(
             transform.rotation,

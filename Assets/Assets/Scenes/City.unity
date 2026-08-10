@@ -935,8 +935,13 @@ MonoBehaviour:
   style:
     rockMaterial: {fileID: 2100000, guid: 7a6a599429aa90c4181adf7e91805731, type: 2}
     shaftMaterial: {fileID: 2100000, guid: 1ecaeb93bad68f3418ab8e92edb157c3, type: 2}
+    useSkyDome: 1
     obstacleTag: Obstacle
     castShadows: 0
+    shellSides: 24
+    shellRings: 7
+    uvScaleAround: 4
+    uvScaleAlong: 0.12
   seed: 12345
   path:
     baseHeight: 22
@@ -948,6 +953,10 @@ MonoBehaviour:
     swayFrequencyY: 0.014
     detailAmplitudeY: 3
     detailFrequencyY: 0.031
+  profile:
+    roughness: 0.22
+    lengthFrequency: 0.045
+    ceilingBias: 0.4
   caveMouthZ: 0
   approachDistance: 35
   startPlayerAtMouth: 1
@@ -967,8 +976,8 @@ MonoBehaviour:
   junctionEverySegmentsLate: 8
   junctionLengthSegments: 3
   dividerThickness: 5
-  openingEverySegments: 4
-  openingChance: 0.7
+  openingEverySegments: 9
+  openingChance: 0.55
   openingWidthRange: {x: 6, y: 14}
   lightIntensity: 3.2
   lightRange: 55
@@ -980,6 +989,12 @@ MonoBehaviour:
   ambientColor: {r: 0.06, g: 0.07, b: 0.09, a: 1}
   fogColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
   fogDensity: 0.012
+  maxPixelLights: 3
+  attachHeadlight: 1
+  headlightAngle: 70
+  headlightRange: 90
+  headlightIntensity: 2.6
+  headlightColor: {r: 1, g: 0.95, b: 0.85, a: 1}
 --- !u!114 &970355967
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1561,7 +1576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61804052b5000e94489241c2540e3443, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  forwardSpeed: 10
+  forwardSpeed: 20
   strafeSpeed: 26
   climbSpeed: 20
   responsiveness: 7
@@ -1570,6 +1585,9 @@ MonoBehaviour:
   yawIntoTurn: 10
   attitudeSmoothing: 8
   modelYawOffset: 180
+  cave: {fileID: 970355966}
+  pathFollow: 1
+  hullRadius: 1.5
 --- !u!54 &1309806216
 Rigidbody:
   m_ObjectHideFlags: 0

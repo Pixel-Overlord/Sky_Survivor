@@ -1,16 +1,8 @@
 using UnityEngine;
 
-/*
- * Chase camera for the plane.
- *
- * Follows in world space and leans on the cave path so it stays in the open. A
- * camera parented to the plane sits on a straight line behind it, which puts it
- * inside the rock as soon as the tunnel bends.
- *
- * Runs in LateUpdate so it reads the position physics has already settled this
- * frame. Because it works off Time.deltaTime it freezes by itself when
- * GameManager sets timeScale to 0.
- */
+/// <summary>
+/// Responsible for keeping the camera behind the plane, looking down the tunnel, and not clipping into the rock.
+/// </summary>
 public class CameraFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
@@ -32,9 +24,12 @@ public class CameraFollow : MonoBehaviour
     [Header("Occlusion")]
     [Tooltip("Pulls the camera in when rock gets between it and the plane.")]
     [SerializeField] private bool avoidOccluders = true;
+
     [Tooltip("Fattens the check so the camera stops before the rock fills the near plane.")]
     [SerializeField] private float probeRadius = 0.8f;
     [SerializeField] private float occluderClearance = 0.5f;
+    [Tooltip("Below this the camera is already on top of the plane, so probing is skipped. It is not a floor " +
+             "on the pull-in: an occluder closer than this must still be stopped short of.")]
     [SerializeField] private float minimumDistance = 2.5f;
 
     private readonly RaycastHit[] probeHits = new RaycastHit[8];
@@ -130,16 +125,35 @@ public class CameraFollow : MonoBehaviour
         if (nearest >= distance)
             return desired;
 
-        return origin + direction * Mathf.Max(minimumDistance, nearest - occluderClearance);
+        // Stopping short of the occluder always wins over holding the minimum
+        // distance. Clamping the other way round pushes the camera straight
+        // through anything closer than the minimum - which is exactly what a
+        // Gate is at the moment the plane passes through it.
+        float allowed = Mathf.Max(0.1f, nearest - occluderClearance);
+
+        return origin + direction * allowed;
     }
 
     private Vector3 DesiredPosition()
     {
-        Vector3 desired = target.position + offset;
+        Quaternion frame = TunnelFrame();
+        Vector3 desired = target.position + frame * offset;
 
         // Keep the camera the same height above the tunnel centre that it sits
         // above the plane, so it rides the cave rather than the aircraft.
-        return BlendTowardsTunnel(desired, new Vector3(offset.x, offset.y, 0f));
+        return BlendTowardsTunnel(desired, frame * new Vector3(offset.x, offset.y, 0f));
+    }
+
+    /*
+     * The tunnel's heading where the plane is. Sitting the camera back along
+     * the cave rather than along world -Z is what keeps it inside the tunnel
+     * on a bend, instead of swinging wide into the rock.
+     */
+    private Quaternion  TunnelFrame()
+    {
+        return cave != null
+            ? cave.Path.Rotation(target.position.z)
+            : Quaternion.identity;
     }
 
     /*
@@ -148,7 +162,7 @@ public class CameraFollow : MonoBehaviour
      */
     private Quaternion DesiredRotation(Vector3 from)
     {
-        Vector3 focus = target.position + Vector3.forward * lookAheadDistance;
+        Vector3 focus = target.position + TunnelFrame() * (Vector3.forward * lookAheadDistance);
         focus = BlendTowardsTunnel(focus, Vector3.zero);
 
         Vector3 direction = focus - from;
