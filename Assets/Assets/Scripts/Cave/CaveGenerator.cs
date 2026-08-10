@@ -23,6 +23,8 @@ public class CaveGenerator : MonoBehaviour
     [Header("Path")]
     [SerializeField] private int seed = 12345;
     [SerializeField] private CavePath path = new();
+    [Tooltip("The shape of the rock around the centre line. The mesh, the wall collision and the decoration all read from this.")]
+    [SerializeField] private CaveProfile profile = new();
 
     [Header("Cave mouth")]
     [Tooltip("Where the tunnel begins. There is open sky before this, and no cave is ever built behind it.")]
@@ -60,9 +62,10 @@ public class CaveGenerator : MonoBehaviour
     [SerializeField] private float dividerThickness = 5f;
 
     [Header("Openings (daylight)")]
-    [SerializeField] private int openingEverySegments = 4;
+    [Tooltip("Openings are meant to be a moment of relief. One every couple of hundred units reads as daylight; one every few segments reads as a colander.")]
+    [SerializeField] private int openingEverySegments = 9;
     [Range(0f, 1f)]
-    [SerializeField] private float openingChance = 0.7f;
+    [SerializeField] private float openingChance = 0.55f;
     [SerializeField] private Vector2 openingWidthRange = new(6f, 14f);
     [SerializeField] private float lightIntensity = 3.2f;
     [SerializeField] private float lightRange = 55f;
@@ -80,11 +83,28 @@ public class CaveGenerator : MonoBehaviour
     [Tooltip("Darkens ambient light and turns on fog so the openings actually read as light.")]
     [SerializeField] private bool applyCaveAmbience = true;
     [SerializeField] private Color ambientColor = new(0.06f, 0.07f, 0.09f);
-    [SerializeField] private Color fogColor = new(0.03f, 0.03f, 0.05f);
+    [Tooltip("Tinted towards the rock rather than black, so distance reads as depth instead of a hole in the world.")]
+    [SerializeField] private Color fogColor = new(0.07f, 0.06f, 0.06f);
     [SerializeField] private float fogDensity = 0.012f;
+    [Tooltip("How many lights get a per pixel pass. Each one is another draw of the tunnel, so keep it low for WebGL.")]
+    [Range(1, 8)]
+    [SerializeField] private int maxPixelLights = 3;
+
+    [Header("Headlight")]
+    [Tooltip("A spot light on the aircraft. Without it the rock is only ever lit from the openings and the cave reads flat.")]
+    [SerializeField] private bool attachHeadlight = true;
+    [SerializeField] private float headlightAngle = 70f;
+    [SerializeField] private float headlightRange = 90f;
+    [SerializeField] private float headlightIntensity = 2.6f;
+    [SerializeField] private Color headlightColor = new(1f, 0.95f, 0.85f);
 
     private readonly List<CaveSegment> activeSegments = new();
     private readonly List<int> activeIndices = new();
+
+    private const string HeadlightName = "Cave Headlight";
+
+    private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+    private static readonly int BumpMapId = Shader.PropertyToID("_BumpMap");
 
     private CaveSegmentPool pool;
 
@@ -92,14 +112,54 @@ public class CaveGenerator : MonoBehaviour
 
     public CavePath Path => path;
 
+    public CaveProfile Profile => profile;
+
+    public float SegmentLength => segmentLength;
+
     private void Awake()
     {
         pool = GetComponent<CaveSegmentPool>();
 
         path.Init(seed);
+        profile.Init(seed);
+
+        PrepareRockMaterial();
 
         if (applyCaveAmbience)
             ApplyAmbience();
+    }
+
+    /*
+     * Hands the generated rock maps to the material.
+     *
+     * Done on a copy rather than on the asset itself: assigning a run time
+     * texture to a shared material would dirty CaveRock.mat on disk every time
+     * the game is played in the editor, and leave a dangling reference behind.
+     */
+    private void PrepareRockMaterial()
+    {
+        if (style.rockMaterial == null)
+            return;
+
+        Material instance = new Material(style.rockMaterial)
+        {
+            name = style.rockMaterial.name + " (generated)"
+        };
+
+        if (instance.HasProperty(MainTexId))
+            instance.SetTexture(MainTexId, CaveTextures.Albedo);
+
+        if (instance.HasProperty(BumpMapId))
+        {
+            instance.SetTexture(BumpMapId, CaveTextures.Normal);
+
+            // Standard gates its normal map behind a keyword, so this is what
+            // makes the rock still look like rock if the material was never
+            // moved onto the cave shader. Harmless on the cave shader itself.
+            instance.EnableKeyword("_NORMALMAP");
+        }
+
+        style.rockMaterial = instance;
     }
 
     private void Start()
@@ -111,7 +171,7 @@ public class CaveGenerator : MonoBehaviour
             return;
         }
 
-        pool.Initialize(style, LiveSegmentCount() + 4);
+        pool.Initialize(style, this, LiveSegmentCount() + 4);
 
         // Segment 0 is the mouth. The cave never extends behind it.
         nextSegmentIndex = 0;
@@ -122,6 +182,9 @@ public class CaveGenerator : MonoBehaviour
         while (SegmentZ(nextSegmentIndex) < player.position.z + spawnAheadDistance)
             SpawnSegment();
 
+        if (attachHeadlight)
+            AttachHeadlight();
+
         if (buildMouthFacade)
             BuildMouthFacade();
     }
@@ -130,12 +193,18 @@ public class CaveGenerator : MonoBehaviour
      * Drops the player in the open air in front of the entrance, lined up with
      * the centre of the opening so the run starts by flying into the cave
      * rather than already being inside it.
+     *
+     * The centre line is sampled at the spawn z rather than at the mouth: over
+     * approachDistance the path has already drifted, so the mouth's x/y would put
+     * the player off to one side of the line they are about to fly along. The
+     * rotation comes from the path too, so the plane is lined up with the tunnel
+     * on the very first frame instead of sitting flat while the camera is not.
      */
     private void MovePlayerToMouth()
     {
-        Vector3 mouth = path.Evaluate(caveMouthZ);
+        float z = caveMouthZ - approachDistance;
 
-        player.position = new Vector3(mouth.x, mouth.y, caveMouthZ - approachDistance);
+        player.SetPositionAndRotation(path.Evaluate(z), path.Rotation(z));
     }
 
     private void Update()
@@ -158,7 +227,7 @@ public class CaveGenerator : MonoBehaviour
         float z = SegmentZ(index);
 
         segment.transform.SetPositionAndRotation(path.Evaluate(z), path.Rotation(z));
-        segment.Apply(BuildShape(index, z));
+        segment.Apply(BuildShape(index, z), z);
 
         activeSegments.Add(segment);
         activeIndices.Add(index);
@@ -180,6 +249,59 @@ public class CaveGenerator : MonoBehaviour
     }
 
     /*
+     * The nominal half width and half height of the tunnel at a world z.
+     *
+     * This has to be a smooth function of z rather than a per segment constant,
+     * because the shell mesh evaluates it at every ring: if two segments meeting
+     * at a boundary disagreed about the size by even a little, the joint would
+     * show as a step in the rock. It is also why a junction no longer widens the
+     * tunnel - that widening was a per segment jump, and there is nowhere to put
+     * one now. Tune dividerThickness instead if the lanes feel tight.
+     */
+    public void CrossSection(float z, out float halfWidth, out float halfHeight)
+    {
+        float progress = Mathf.Clamp01((z - caveMouthZ) / Mathf.Max(1f, difficultyDistance));
+
+        // Slow breathing of the cross section so the tunnel never reads as a pipe.
+        float breathe = 1f + 0.12f * Mathf.Sin(z * 0.021f);
+
+        halfWidth = Mathf.Lerp(startWidth, endWidth, progress) * breathe * 0.5f;
+        halfHeight = Mathf.Lerp(startHeight, endHeight, progress) * breathe * 0.5f;
+    }
+
+    /*
+     * Whether a point is in the rock rather than in the tunnel.
+     *
+     * This is the wall collision, and it replaces putting a mesh collider on
+     * every segment. It asks the profile the same question the mesh asked when
+     * it was built, so it agrees with what the player can see exactly, it cannot
+     * be tunnelled through at speed, and it costs no PhysX cook while the cave
+     * streams - which is what would otherwise hitch a WebGL build.
+     */
+    public bool IsOutsideTunnel(Vector3 world, float clearance)
+    {
+        // There is open sky in front of the mouth. Nothing to hit out there, and
+        // the cliff face itself is a real collider. The boundary is the front of
+        // segment 0, which is where the shell actually starts.
+        if (world.z < caveMouthZ - segmentLength * 0.5f)
+            return false;
+
+        Vector3 centre = path.Evaluate(world.z);
+        Vector3 local = Quaternion.Inverse(path.Rotation(world.z)) * (world - centre);
+
+        float distance = new Vector2(local.x, local.y).magnitude;
+
+        if (distance <= 0.0001f)
+            return false;
+
+        float angle = Mathf.Atan2(local.y, local.x);
+
+        CrossSection(world.z, out float halfWidth, out float halfHeight);
+
+        return distance + clearance >= profile.Radius(angle, world.z, halfWidth, halfHeight);
+    }
+
+    /*
      * Decides what a given segment contains. Pure function of the index, so it
      * survives pooling and stays identical between runs with the same seed.
      */
@@ -187,25 +309,20 @@ public class CaveGenerator : MonoBehaviour
     {
         float progress = Mathf.Clamp01((z - caveMouthZ) / Mathf.Max(1f, difficultyDistance));
 
+        CrossSection(z, out float halfWidth, out float halfHeight);
+
         CaveSegmentShape shape = new()
         {
-            width = Mathf.Lerp(startWidth, endWidth, progress),
-            height = Mathf.Lerp(startHeight, endHeight, progress),
+            width = halfWidth * 2f,
+            height = halfHeight * 2f,
             wallThickness = wallThickness,
             length = segmentLength * segmentOverlap
         };
-
-        // Slow breathing of the cross section so the tunnel never reads as a pipe.
-        float breathe = 1f + 0.12f * Mathf.Sin(z * 0.021f);
-        shape.width *= breathe;
-        shape.height *= breathe;
 
         bool inJunction = IsInJunction(index, progress, out bool verticalDivider);
 
         if (inJunction)
         {
-            // A junction needs room for two real lanes either side of the wall.
-            shape.width += dividerThickness;
             shape.hasDivider = true;
             shape.dividerIsVertical = verticalDivider;
             shape.dividerThickness = dividerThickness;
@@ -255,15 +372,12 @@ public class CaveGenerator : MonoBehaviour
         if (Hash01(index, 7) > openingChance)
             return;
 
-        // The hole has to leave real ceiling either side of it, however tight
-        // the tunnel has become by this point in the run.
-        float span = shape.width + wallThickness * 2f;
-
+        // The hole has to leave real roof either side of it, however tight the
+        // tunnel has become by this point in the run.
         shape.hasOpening = true;
         shape.openingWidth = Mathf.Min(
             HashRange(index, 11, openingWidthRange.x, openingWidthRange.y),
-            span * 0.55f);
-        shape.openingOffset = HashRange(index, 13, -shape.width * 0.25f, shape.width * 0.25f);
+            shape.width * 0.3f);
         shape.lightIntensity = lightIntensity * HashRange(index, 17, 0.8f, 1.2f);
         shape.lightRange = lightRange;
         shape.lightColor = lightColor;
@@ -305,63 +419,121 @@ public class CaveGenerator : MonoBehaviour
     }
 
     /*
-     * A slab of rock with a tunnel sized hole in it, sitting at the front of
-     * segment 0. Built from four cubes framing the opening: without it the cave
-     * reads as a pipe hanging in mid air when the player flies up to it.
+     * The cliff face the tunnel is a hole in. Without it the cave reads as a
+     * pipe hanging in mid air when the player flies up to it.
      *
-     * Created once and never recycled, so it costs four renderers for the run.
+     * It used to be four cubes framing a rectangle, which only worked while the
+     * tunnel was a rectangle too. Now it is a ring of quads whose inner edge is
+     * the tunnel profile itself, so the hole is exactly the shape of the cave
+     * behind it. Built once at start up and never recycled, so a mesh collider
+     * on it is free - it is only the streaming segments that could not afford one.
      */
     private void BuildMouthFacade()
     {
-        CaveSegmentShape mouth = BuildShape(0, caveMouthZ);
+        // The front face of segment 0, not its centre - the first segment
+        // straddles caveMouthZ, and the cliff has to sit at the open end of it.
+        float mouthZ = caveMouthZ - segmentLength * 0.5f;
 
         GameObject facade = new GameObject("Cave Mouth");
         facade.transform.SetParent(transform, false);
-        facade.transform.SetPositionAndRotation(
-            path.Evaluate(caveMouthZ - segmentLength * 0.5f),
-            path.Rotation(caveMouthZ));
+        facade.transform.SetPositionAndRotation(path.Evaluate(mouthZ), path.Rotation(mouthZ));
 
-        float halfWidth = mouth.width * 0.5f;
-        float halfHeight = mouth.height * 0.5f;
-        float thickness = Mathf.Max(2f, wallThickness);
-        float outerHeight = mouth.height + facadeExtent * 2f;
+        CrossSection(mouthZ, out float halfWidth, out float halfHeight);
 
-        CreateFacadeSlab(facade.transform, "Left",
-            new Vector3(facadeExtent, outerHeight, thickness),
-            new Vector3(-(halfWidth + facadeExtent * 0.5f), 0f, 0f));
+        int sides = Mathf.Max(8, style.shellSides);
 
-        CreateFacadeSlab(facade.transform, "Right",
-            new Vector3(facadeExtent, outerHeight, thickness),
-            new Vector3(halfWidth + facadeExtent * 0.5f, 0f, 0f));
+        Vector3[] vertices = new Vector3[sides * 2];
+        Vector2[] uvs = new Vector2[sides * 2];
+        Color32[] colors = new Color32[sides * 2];
+        int[] triangles = new int[sides * 6];
 
-        CreateFacadeSlab(facade.transform, "Top",
-            new Vector3(mouth.width, facadeExtent, thickness),
-            new Vector3(0f, halfHeight + facadeExtent * 0.5f, 0f));
+        for (int i = 0; i < sides; i++)
+        {
+            float angle = i / (float)sides * Mathf.PI * 2f;
 
-        CreateFacadeSlab(facade.transform, "Bottom",
-            new Vector3(mouth.width, facadeExtent, thickness),
-            new Vector3(0f, -(halfHeight + facadeExtent * 0.5f), 0f));
-    }
+            float cos = Mathf.Cos(angle);
+            float sin = Mathf.Sin(angle);
 
-    private void CreateFacadeSlab(Transform parent, string slabName, Vector3 scale, Vector3 localPosition)
-    {
-        GameObject slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        slab.name = slabName;
-        slab.transform.SetParent(parent, false);
-        slab.transform.localScale = scale;
-        slab.transform.localPosition = localPosition;
+            float inner = profile.Radius(angle, mouthZ, halfWidth, halfHeight);
+            float outer = inner + facadeExtent;
 
-        if (!string.IsNullOrEmpty(style.obstacleTag))
-            slab.tag = style.obstacleTag;
+            vertices[i] = new Vector3(cos * inner, sin * inner, 0f);
+            vertices[i + sides] = new Vector3(cos * outer, sin * outer, 0f);
 
-        MeshRenderer renderer = slab.GetComponent<MeshRenderer>();
+            uvs[i] = new Vector2(i / (float)sides * style.uvScaleAround, 0f);
+            uvs[i + sides] = new Vector2(i / (float)sides * style.uvScaleAround, facadeExtent * style.uvScaleAlong);
+
+            // The rock shader multiplies by vertex colour for its baked
+            // occlusion; the rim of the hole is darker than the open cliff.
+            colors[i] = new Color32(120, 120, 120, 255);
+            colors[i + sides] = new Color32(255, 255, 255, 255);
+
+            int next = (i + 1) % sides;
+            int t = i * 6;
+
+            // Facing back down the approach, towards the incoming player.
+            triangles[t] = i;
+            triangles[t + 1] = next;
+            triangles[t + 2] = i + sides;
+
+            triangles[t + 3] = next;
+            triangles[t + 4] = next + sides;
+            triangles[t + 5] = i + sides;
+        }
+
+        Mesh mesh = new Mesh { name = "Cave Mouth" };
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.colors32 = colors;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateTangents(); // the rock shader's normal map needs somewhere to sit
+        mesh.RecalculateBounds();
+
+        facade.AddComponent<MeshFilter>().sharedMesh = mesh;
+
+        MeshRenderer renderer = facade.AddComponent<MeshRenderer>();
 
         if (style.rockMaterial != null)
             renderer.sharedMaterial = style.rockMaterial;
 
-        renderer.shadowCastingMode = style.castShadows
-            ? UnityEngine.Rendering.ShadowCastingMode.On
-            : UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        MeshCollider collider = facade.AddComponent<MeshCollider>();
+        collider.sharedMesh = mesh;
+
+        if (!string.IsNullOrEmpty(style.obstacleTag))
+            facade.tag = style.obstacleTag;
+    }
+
+    /*
+     * A shadowless spot light on the aircraft. This is the single biggest reason
+     * the tunnel reads as a cave rather than a lit corridor: the rock is only
+     * revealed as the player sweeps past it, so the shape of the wall registers.
+     */
+    private void AttachHeadlight()
+    {
+        // Hung off the camera, not the aircraft. The plane's transform carries
+        // PlaneController's modelYawOffset so its forward axis points backwards
+        // down the tunnel, whereas the camera is always already looking the way
+        // the player is going.
+        Camera camera = Camera.main;
+
+        if (camera == null || camera.transform.Find(HeadlightName) != null)
+            return;
+
+        GameObject holder = new GameObject(HeadlightName);
+        holder.transform.SetParent(camera.transform, false);
+        holder.transform.localRotation = Quaternion.identity;
+
+        Light headlight = holder.AddComponent<Light>();
+        headlight.type = LightType.Spot;
+        headlight.shadows = LightShadows.None;
+        headlight.renderMode = LightRenderMode.ForcePixel;
+        headlight.spotAngle = headlightAngle;
+        headlight.range = headlightRange;
+        headlight.intensity = headlightIntensity;
+        headlight.color = headlightColor;
     }
 
     private void ApplyAmbience()
@@ -373,6 +545,12 @@ public class CaveGenerator : MonoBehaviour
         RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogColor = fogColor;
         RenderSettings.fogDensity = fogDensity;
+
+        // Several openings are in view at once and in forward rendering every
+        // per pixel light is another draw pass over the tunnel. Capping this
+        // keeps the nearest ones sharp and demotes the rest to vertex lights,
+        // which is the difference between a smooth WebGL build and a slideshow.
+        QualitySettings.pixelLightCount = Mathf.Max(1, maxPixelLights);
     }
 
     private float SegmentZ(int index) => caveMouthZ + index * segmentLength;

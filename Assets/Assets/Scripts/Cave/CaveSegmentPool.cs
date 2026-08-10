@@ -13,10 +13,12 @@ public class CaveSegmentPool : MonoBehaviour
     private readonly Queue<CaveSegment> pool = new();
 
     private CaveStyle style;
+    private CaveGenerator cave;
 
-    public void Initialize(CaveStyle caveStyle, int poolSize)
+    public void Initialize(CaveStyle caveStyle, CaveGenerator generator, int poolSize)
     {
         style = caveStyle;
+        cave = generator;
 
         for (int i = 0; i < poolSize; i++)
         {
@@ -51,7 +53,7 @@ public class CaveSegmentPool : MonoBehaviour
         holder.transform.SetParent(transform, false);
 
         CaveSegment segment = holder.AddComponent<CaveSegment>();
-        segment.Build(style);
+        segment.Build(style, cave);
 
         return segment;
     }

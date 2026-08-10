@@ -69,6 +69,23 @@ public class CavePath
         return new Vector3(x, y, z);
     }
 
+    /*
+     * Rate of change of the centre line per unit of forward travel. Because the
+     * path is parameterised by z, dz/dz is 1 and the x/y components are exactly
+     * the lateral units the plane has to cover to stay level with the tunnel.
+     * MaxSlopeX/MaxSlopeY below are just this at its worst case.
+     */
+    public Vector3 Derivative(float z)
+    {
+        float dx = swayAmplitudeX * swayFrequencyX * Mathf.Cos(z * swayFrequencyX + phaseX1)
+            + detailAmplitudeX * detailFrequencyX * Mathf.Cos(z * detailFrequencyX + phaseX2);
+
+        float dy = swayAmplitudeY * swayFrequencyY * Mathf.Cos(z * swayFrequencyY + phaseY1)
+            + detailAmplitudeY * detailFrequencyY * Mathf.Cos(z * detailFrequencyY + phaseY2);
+
+        return new Vector3(dx, dy, 1f);
+    }
+
     // Direction the tunnel is heading at z, sampled either side to stay cheap.
     public Quaternion Rotation(float z)
     {
