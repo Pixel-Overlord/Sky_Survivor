@@ -197,8 +197,8 @@
   "why": "Must run before BuildingSpawner.Start, so the first buildings already leave room for the cave."
  },
  "CaveDirector.OnDestroy": {
-  "what": "Puts the sky lighting back to normal.",
-  "why": "Without it, restarting from inside a cave could start the next game too dark."
+  "what": "Puts the sky light back and deletes the temporary materials.",
+  "why": "Leaves nothing behind after a reload."
  },
  "CaveDirector.PlanCave": {
   "what": "Works out where the cave starts and ends. In Chapter and Endless modes the daylight exit is set out of reach.",
@@ -515,16 +515,16 @@
   "why": "Called by the Replay button, so no code calls it."
  },
  "ChapterManager.Continue": {
-  "what": "Shows that the next chapter is coming soon.",
-  "why": "Called by the Continue button. Loading chapter 2 will go here."
+  "what": "Flies straight into the next chapter, or says COMING SOON if there is none.",
+  "why": "Links the chapters together."
  },
  "CaveDirector.CaveMode": {
   "what": "The three ways the cave can run.",
   "why": "Chosen in the Inspector on CaveDirector."
  },
  "CaveDirector.Chapter": {
-  "what": "The cave ends at the beacon and the story plays.",
-  "why": "The current game mode."
+  "what": "The chapter being played.",
+  "why": "Gives the look, length and goal of the cave."
  },
  "CaveDirector.Endless": {
   "what": "The cave never ends and there is no story.",
@@ -670,5 +670,189 @@
  "TitleScreen.BeginFlight": {
   "what": "Puts the camera exactly in place and starts the game.",
   "why": "The ship only starts moving here, so the swing never costs the player time."
+ },
+ "ShipLamp": {
+  "what": "The headlight for dark caves. It fades over 12 seconds; flying close to mushrooms gives 30% back and 50 points.",
+  "why": "It is the main light and the main challenge of the Dark Cave.",
+  "gotcha": "Switched off in caves whose theme has a beam range of 0. It never fades below 45% of its range."
+ },
+ "ShipLamp.Theme": {
+  "what": "Shortcut to the look of the current cave.",
+  "why": "Holds the beam colour and range."
+ },
+ "ShipLamp.Energy": {
+  "what": "Lamp charge from 0 to 1.",
+  "why": "Sets how far the player can see."
+ },
+ "ShipLamp.Charges": {
+  "what": "How many groups of mushrooms were used this flight.",
+  "why": "Handy for testing and later rewards."
+ },
+ "ShipLamp.Start": {
+  "what": "Switches the lamp and its meter on only if this cave needs them.",
+  "why": "Keeps the Crystal Cave unchanged."
+ },
+ "ShipLamp.OnDestroy": {
+  "what": "Turns the beam off.",
+  "why": "Otherwise the light would stay on after leaving the cave."
+ },
+ "ShipLamp.LateUpdate": {
+  "what": "Fades the lamp, charges it from mushrooms just passed, then updates the beam and meter.",
+  "why": "The heartbeat of the lamp."
+ },
+ "ShipLamp.Charge": {
+  "what": "Adds charge and points, flashes and plays a chime.",
+  "why": "Rewards flying close to the walls."
+ },
+ "ShipLamp.UpdateBeam": {
+  "what": "Sends the beam position, direction and colour to the cave shader. It leans where the ship steers and stutters when weak.",
+  "why": "This is what lights the rock."
+ },
+ "ShipLamp.UpdateMeter": {
+  "what": "Shows the charge, from green to red.",
+  "why": "Tells the player when to look for mushrooms."
+ },
+ "ShipLamp.MakeBeam": {
+  "what": "Builds the see-through cone of light at the nose.",
+  "why": "Makes the light visibly come from the ship."
+ },
+ "ShipLamp.MakeChime": {
+  "what": "Creates the charging sound in code.",
+  "why": "No sound file needed."
+ },
+ "ShipCrash": {
+  "what": "Breaks the ship apart after a crash: flash, flying parts, sparks and camera shake.",
+  "why": "Before this the ship kept flying after game over."
+ },
+ "ShipCrash.Piece": {
+  "what": "One flying part or spark with its speed and spin.",
+  "why": "Keeps the crash free of extra physics objects."
+ },
+ "ShipCrash.LateUpdate": {
+  "what": "Waits for game over, then plays the crash.",
+  "why": "Runs the whole effect."
+ },
+ "ShipCrash.Break": {
+  "what": "Detaches the body and wings, hides the rest and creates the sparks and flash.",
+  "why": "Start of the crash."
+ },
+ "ShipCrash.Throw": {
+  "what": "Gives a part a random speed, mostly back towards the camera.",
+  "why": "Parts would otherwise vanish into the rock."
+ },
+ "ShipCrash.MakeGlow": {
+  "what": "Creates one glowing spark or flash.",
+  "why": "Shared by both."
+ },
+ "ShipCrash.MovePieces": {
+  "what": "Moves, drops and spins the parts.",
+  "why": "Simple motion instead of physics."
+ },
+ "ShipCrash.UpdateFire": {
+  "what": "Fades the flash and lights the cave with the blast.",
+  "why": "Borrows the beacon light, which is unused after a crash."
+ },
+ "ShipCrash.Tint": {
+  "what": "Sets the colour of one glow.",
+  "why": "Small helper."
+ },
+ "GameOverScreen": {
+  "what": "The screen after a crash: score, how far you got, Try Again and Title.",
+  "why": "Replaces the old dark text and tiny button.",
+  "gotcha": "The old GameOver and Restart objects are still in the scene, switched off."
+ },
+ "GameOverScreen.Start": {
+  "what": "Hides the screen.",
+  "why": "It must only show after a crash."
+ },
+ "GameOverScreen.Update": {
+  "what": "Waits for the crash to play, fades in, and restarts on Space or Enter.",
+  "why": "Quick retries keep the game fun."
+ },
+ "GameOverScreen.Show": {
+  "what": "Fills in the score and progress and hides the flight display.",
+  "why": "Runs once per crash."
+ },
+ "GameOverScreen.TryAgain": {
+  "what": "Restarts the same chapter.",
+  "why": "Linked to the Try Again button."
+ },
+ "GameOverScreen.ToTitle": {
+  "what": "Goes back to the title.",
+  "why": "Linked to the Title button."
+ },
+ "FallingSpike": {
+  "what": "A ceiling spike that shakes, then drops and sticks in the floor.",
+  "why": "The moving danger of the Dark Cave.",
+  "gotcha": "Spikes are reused, so CaveDirector switches this off before using one as a normal spike."
+ },
+ "FallingSpike.Arm": {
+  "what": "Prepares the drop: when to start and where to land.",
+  "why": "Called when the spike is placed."
+ },
+ "FallingSpike.Update": {
+  "what": "Shakes for half a second, then falls.",
+  "why": "Gives the player a warning before the drop."
+ },
+ "CavePiece.FindFloor": {
+  "what": "Finds the floor below a point on the ceiling.",
+  "why": "Tells falling spikes where to land."
+ },
+ "CaveDirector.FirstChapter": {
+  "what": "The chapter the search for open chapters starts from.",
+  "why": "The title uses it to list open chapters."
+ },
+ "CaveDirector.Theme": {
+  "what": "The look of the current cave.",
+  "why": "The lamp reads its beam settings here."
+ },
+ "CaveDirector.StartInside": {
+  "what": "True when a chapter begins deep in the cave.",
+  "why": "Chapter 2 carries on where Chapter 1 ended."
+ },
+ "CaveDirector.Copy": {
+  "what": "Makes a temporary copy of a material.",
+  "why": "Colours can change without altering the saved files."
+ },
+ "CaveDirector.Create": {
+  "what": "Makes a new object that uses the temporary materials.",
+  "why": "Every cave object goes through here."
+ },
+ "CaveDirector.MakeFalling": {
+  "what": "Turns a ceiling spike into a falling one.",
+  "why": "Used for about half the spikes in the Dark Cave."
+ },
+ "CaveDirector.AddFloater": {
+  "what": "Places a floating rock with mushrooms on top.",
+  "why": "A danger and a lamp charge in one.",
+  "gotcha": "Only for themes with floaters; the obstacle choice must not pick it otherwise."
+ },
+ "CaveDirector.GlowsPassed": {
+  "what": "Counts the mushrooms the ship has just flown close to.",
+  "why": "Lets the lamp charge once per group."
+ },
+ "ScoreController.AddPoints": {
+  "what": "Adds a bonus to the score.",
+  "why": "Used for charging the lamp."
+ },
+ "ChapterData.Current": {
+  "what": "The chapter being played, kept between scene reloads.",
+  "why": "Continue and the title use it to change chapter."
+ },
+ "ChapterData.IsUnlocked": {
+  "what": "True once the chapter before is finished.",
+  "why": "Stops players skipping ahead."
+ },
+ "ChapterData.FurthestUnlocked": {
+  "what": "Finds the last open chapter.",
+  "why": "The game opens on it."
+ },
+ "ChapterData.ForgetCurrent": {
+  "what": "Clears the current chapter when play mode starts.",
+  "why": "Unity can start without reloading scripts, which would keep the old one."
+ },
+ "TitleScreen.ChangeChapter": {
+  "what": "Switches to the next open chapter, or back to the first.",
+  "why": "Shown once Chapter 2 is open."
  }
 }
