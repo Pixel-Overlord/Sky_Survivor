@@ -1,0 +1,371 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Builds caves from random tunnel pieces, fills them with obstacles and crystals, and blends lighting and
+/// steering while the plane is inside. Either one endless cave, or cave runs between stretches of city.
+/// </summary>
+public class CaveDirector : MonoBehaviour
+{
+    private const int GlowCount = 12;
+
+    public static CaveDirector Instance { get; private set; }
+
+    [Header("Scene")]
+    [SerializeField] private PlaneController plane;
+    [SerializeField] private BuildingSpawner city;
+    [SerializeField] private Light sun;
+    [SerializeField] private Text message;
+    [SerializeField] private CaveTheme theme;
+    [SerializeField] private Material rockMaterial;
+    [SerializeField] private Material obstacleMaterial;
+    [SerializeField] private Material crystalMaterial;
+
+    [Header("Pieces")]
+    [SerializeField] private CavePiece entrance;
+    [SerializeField] private CavePiece exit;
+    [SerializeField] private CavePiece[] tunnels;
+    [SerializeField] private GameObject[] stalactites;
+    [SerializeField] private GameObject[] stalagmites;
+    [SerializeField] private GameObject[] pillars;
+    [SerializeField] private GameObject[] boulders;
+    [SerializeField] private GameObject[] crystals;
+
+    [Header("Pacing")]
+    [Tooltip("On: one cave that never ends. Off: caves alternate with the city, which must then be enabled.")]
+    [SerializeField] private bool endless = true;
+    [Tooltip("Endless only: how far ahead of the plane the tunnel is built. Keep it beyond the theme's fog.")]
+    [SerializeField] private float tunnelAhead = 900f;
+    [SerializeField] private float firstCaveDistance = 270f;
+    [SerializeField] private float cityLength = 2600f;
+    [SerializeField] private float buildDistance = 2150f;
+    [SerializeField] private float clearApproach = 350f;
+    [SerializeField] private int firstCaveTunnels = 10;
+    [SerializeField] private int maxTunnels = 18;
+    [SerializeField, Range(0.2f, 1f)] private float caveSteering = 0.5f;
+    [SerializeField] private int caveScoreMultiplier = 1;
+
+    private readonly Dictionary<GameObject, Stack<GameObject>> pool = new();
+    private readonly List<KeyValuePair<GameObject, GameObject>> active = new();
+    private readonly List<Vector4> glows = new();
+    private readonly Vector4[] nearestGlows = new Vector4[GlowCount];
+
+    private float startZ;
+    private float endZ;
+    private int tunnelCount;
+    private int cavesBuilt;
+    private bool built;
+    private Vector3 mouth;
+    private Transform farCap;
+    private float sunIntensity;
+    private float skyIntensity;
+
+    /// <summary>True from the cave mouth to the exit.</summary>
+    public bool InCave { get; private set; }
+    public int ScoreMultiplier => InCave ? caveScoreMultiplier : 1;
+
+    private float PlaneZ => plane.transform.position.z;
+
+    private void Awake()
+    {
+        Instance = this;
+        sunIntensity = sun.intensity;
+        skyIntensity = RenderSettings.ambientIntensity;
+        tunnelCount = firstCaveTunnels;
+        ApplyTheme();
+        PlanCave(PlaneZ + firstCaveDistance);
+    }
+
+    private void OnDestroy()
+    {
+        RenderSettings.ambientIntensity = skyIntensity;
+    }
+
+    private void PlanCave(float z)
+    {
+        startZ = z;
+        endZ = endless ? 1000000f : startZ + entrance.length + tunnelCount * tunnels[0].length + exit.length;
+        built = false;
+        if (!endless)
+            city.SetGap(startZ - clearApproach, endZ + 120f);
+        Shader.SetGlobalVector("_CaveBounds", new Vector4(startZ, endZ, theme.fogDistance, 1350f));
+    }
+
+    private void ApplyTheme()
+    {
+        rockMaterial.color = theme.rock;
+        obstacleMaterial.color = theme.obstacle;
+        crystalMaterial.color = theme.crystal;
+        crystalMaterial.SetColor("_Emission", theme.crystal);
+        Shader.SetGlobalColor("_CaveGlowColor", theme.glow);
+        Shader.SetGlobalColor("_CaveAmbient", theme.ambient);
+        Shader.SetGlobalColor("_CaveFogColor", theme.fog);
+        Shader.SetGlobalColor("_CaveExitColor", theme.exitLight);
+        Shader.SetGlobalColor("_CaveHazeColor", new Color(0.4f, 0.52f, 0.66f));
+    }
+
+    private void Update()
+    {
+        float z = PlaneZ;
+
+        if (!built && z > startZ - buildDistance)
+        {
+            built = true;
+            StartCoroutine(BuildCave());
+        }
+
+        InCave = z > startZ && z < endZ;
+        UpdateAtmosphere(z);
+        UpdateMessage(z);
+
+        if (endless)
+        {
+            ReleaseBehind(z - 40f);
+            return;
+        }
+
+        // Wait until the exit is behind the camera before recycling.
+        if (built && z > endZ + 40f)
+        {
+            ReleaseAll();
+            cavesBuilt++;
+            tunnelCount = Mathf.Min(tunnelCount + 2, maxTunnels);
+            PlanCave(endZ + cityLength);
+        }
+    }
+
+    private void UpdateAtmosphere(float z)
+    {
+        float inside = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(startZ, startZ + entrance.length, z))
+            * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(endZ - exit.length, endZ, z)));
+
+        plane.SteerScale = Mathf.Lerp(1f, caveSteering, inside);
+        sun.intensity = Mathf.Lerp(sunIntensity, sunIntensity * 0.45f, inside);
+        RenderSettings.ambientIntensity = Mathf.Lerp(skyIntensity, skyIntensity * 0.5f, inside);
+
+        Vector3 p = plane.transform.position;
+        Shader.SetGlobalVector("_CaveHeadlight", new Vector4(p.x, p.y, p.z + 8f, theme.headlightRange));
+
+        // Glows are stored in order of distance, so the next ones ahead are simply the first not yet passed.
+        int first = 0;
+        while (first < glows.Count && glows[first].z < z - 35f) first++;
+        for (int i = 0; i < GlowCount; i++)
+            nearestGlows[i] = first + i < glows.Count ? glows[first + i] : Vector4.zero;
+        Shader.SetGlobalVectorArray("_CaveGlows", nearestGlows);
+    }
+
+    private void UpdateMessage(float z)
+    {
+        string text = "";
+
+        if (!GameManager.Instance.IsGameOver && built)
+        {
+            float ahead = startZ - z;
+            if (ahead > 0f && ahead < 1100f)
+            {
+                float side = mouth.x - plane.transform.position.x;
+                text = Mathf.Abs(side) < 60f ? "CAVE AHEAD" : side < 0f ? "<<  CAVE" : "CAVE  >>";
+            }
+            else if (InCave && z < startZ + 260f)
+            {
+                text = caveScoreMultiplier > 1 ? theme.displayName + "  x" + caveScoreMultiplier : theme.displayName;
+            }
+        }
+
+        if (message.text != text)
+            message.text = text;
+    }
+
+    private IEnumerator BuildCave()
+    {
+        // Line the mouth up with the plane so the player always has time to reach it.
+        Vector3 at = new Vector3(Mathf.Clamp(plane.transform.position.x, -300f, 300f), 12f, startZ);
+        mouth = at;
+
+        CavePiece piece = PlacePiece(entrance, ref at);
+        for (int i = 0; i < 3; i++)
+        {
+            AddCrystal(piece, 0.12f + i * 0.3f, 200f, 2.2f);
+            AddCrystal(piece, 0.12f + i * 0.3f, 340f, 2.2f);
+        }
+        yield return null;
+
+        CavePiece previous = null;
+        for (int i = 0; endless || i < tunnelCount; i++)
+        {
+            while (endless && at.z > PlaneZ + tunnelAhead)
+                yield return null;
+
+            CavePiece prefab = PickTunnel(at, previous, i == 0);
+            previous = prefab;
+            piece = PlacePiece(prefab, ref at);
+            // The first and last tunnels stay clear so entering and leaving feel fair.
+            Decorate(piece, i > 0 && (endless || i < tunnelCount - 1), endless ? i / 12 : cavesBuilt);
+            if (endless)
+                MoveFarCap(at);
+            yield return null;
+        }
+
+        piece = PlacePiece(exit, ref at);
+        AddCrystal(piece, 0.3f, 205f, 1.3f);
+        AddCrystal(piece, 0.45f, 335f, 1.3f);
+    }
+
+    private CavePiece PickTunnel(Vector3 at, CavePiece previous, bool first)
+    {
+        if (first)
+            return tunnels[0];
+
+        for (int tries = 0; tries < 20; tries++)
+        {
+            CavePiece p = tunnels[Random.Range(0, tunnels.Length)];
+            Vector2 end = (Vector2)at + p.endOffset;
+            // Stay above the ground (y -50) and inside the city walls.
+            if (p != previous && end.y > -10f && end.y < 60f && Mathf.Abs(end.x) < 420f)
+                return p;
+        }
+        return tunnels[0];
+    }
+
+    private CavePiece PlacePiece(CavePiece prefab, ref Vector3 at)
+    {
+        CavePiece piece = Take(prefab.gameObject, at, Quaternion.identity, 1f).GetComponent<CavePiece>();
+        at += new Vector3(prefab.endOffset.x, prefab.endOffset.y, prefab.length);
+        // Obstacles are placed by raycasting this wall, so its collider must move now.
+        Physics.SyncTransforms();
+        return piece;
+    }
+
+    private void Decorate(CavePiece piece, bool obstacles, int difficulty)
+    {
+        float[] rows = { 0.22f, 0.52f, 0.82f };
+        float chance = Mathf.Min(0.65f + difficulty * 0.1f, 1f);
+
+        foreach (float row in rows)
+        {
+            float t = row + Random.Range(-0.04f, 0.04f);
+            // Crystals go on both side walls just ahead of each row, so they light it up and mark the edges.
+            AddCrystal(piece, t - 0.08f, Random.Range(150f, 235f), Random.Range(0.8f, 1.8f));
+            AddCrystal(piece, t - 0.08f, Random.Range(-55f, 30f), Random.Range(0.8f, 1.8f));
+
+            if (obstacles && piece.allowObstacles && Random.value < chance)
+                AddObstacleRow(piece, t);
+        }
+    }
+
+    private void AddObstacleRow(CavePiece piece, float t)
+    {
+        float side = Random.value < 0.5f ? -1f : 1f;
+
+        switch (Random.Range(0, 5))
+        {
+            case 0:
+                AddSpike(stalactites, piece, t, 90f + side * Random.Range(0f, 40f), Vector3.down);
+                break;
+            case 1:
+                AddSpike(stalagmites, piece, t, 270f + side * Random.Range(0f, 40f), Vector3.up);
+                break;
+            case 2:
+                AddSpike(stalactites, piece, t, 90f + side * 35f, Vector3.down);
+                AddSpike(stalagmites, piece, t + 0.05f, 270f + side * 35f, Vector3.up);
+                break;
+            case 3:
+                Vector3 c = piece.CenterAt(t) + Vector3.right * side * Random.Range(4f, 13f);
+                Take(Pick(pillars), c, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), 1f);
+                break;
+            default:
+                AddSpike(stalactites, piece, t, 60f, Vector3.down);
+                AddSpike(stalactites, piece, t, 120f, Vector3.down);
+                AddSpike(boulders, piece, t, 270f + side * 20f, Vector3.up);
+                break;
+        }
+    }
+
+    private void AddSpike(GameObject[] set, CavePiece piece, float t, float angle, Vector3 vertical)
+    {
+        if (!piece.FindWall(Mathf.Clamp01(t), angle, out RaycastHit hit))
+            return;
+
+        Vector3 direction = Vector3.Slerp(hit.normal, vertical, 0.75f);
+        Quaternion rotation = Quaternion.FromToRotation(Vector3.up, direction) * Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+        Take(Pick(set), hit.point, rotation, Random.Range(0.9f, 1.15f));
+    }
+
+    private void AddCrystal(CavePiece piece, float t, float angle, float scale)
+    {
+        if (!piece.FindWall(Mathf.Clamp01(t), angle, out RaycastHit hit))
+            return;
+
+        Take(Pick(crystals), hit.point, Quaternion.FromToRotation(Vector3.up, hit.normal), scale);
+        Vector3 g = hit.point + hit.normal * 5f * scale;
+        glows.Add(new Vector4(g.x, g.y, g.z, 42f * Mathf.Sqrt(scale)));
+    }
+
+    private static GameObject Pick(GameObject[] set) => set[Random.Range(0, set.Length)];
+
+    private GameObject Take(GameObject prefab, Vector3 position, Quaternion rotation, float scale)
+    {
+        GameObject item;
+        if (pool.TryGetValue(prefab, out Stack<GameObject> free) && free.Count > 0)
+            item = free.Pop();
+        else
+            item = Instantiate(prefab, transform);
+
+        item.transform.SetPositionAndRotation(position, rotation);
+        item.transform.localScale = Vector3.one * scale;
+        item.SetActive(true);
+        active.Add(new KeyValuePair<GameObject, GameObject>(prefab, item));
+        return item;
+    }
+
+    /// <summary>Closes the unfinished end of the tunnel, deep in the fog, so the sky never shows through.</summary>
+    private void MoveFarCap(Vector3 end)
+    {
+        if (farCap == null)
+        {
+            GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(cap.GetComponent<Collider>());
+            cap.GetComponent<Renderer>().sharedMaterial = rockMaterial;
+            farCap = cap.transform;
+            farCap.SetParent(transform);
+            farCap.localScale = Vector3.one * 80f;
+        }
+        farCap.position = end;
+    }
+
+    private void ReleaseBehind(float z)
+    {
+        for (int i = active.Count - 1; i >= 0; i--)
+        {
+            GameObject item = active[i].Value;
+            float end = item.transform.position.z;
+            if (item.TryGetComponent(out CavePiece piece))
+                end += piece.length;
+
+            if (end < z)
+            {
+                Release(active[i]);
+                active.RemoveAt(i);
+            }
+        }
+        glows.RemoveAll(g => g.z < z);
+    }
+
+    private void ReleaseAll()
+    {
+        foreach (KeyValuePair<GameObject, GameObject> entry in active)
+            Release(entry);
+        active.Clear();
+        glows.Clear();
+    }
+
+    private void Release(KeyValuePair<GameObject, GameObject> entry)
+    {
+        entry.Value.SetActive(false);
+        if (!pool.TryGetValue(entry.Key, out Stack<GameObject> free))
+            pool[entry.Key] = free = new Stack<GameObject>();
+        free.Push(entry.Value);
+    }
+}

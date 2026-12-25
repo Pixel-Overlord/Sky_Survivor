@@ -1,0 +1,316 @@
+{
+ "PlaneController": {
+  "what": "Reads the arrow/WASD keys and flies the plane by setting its Rigidbody velocity directly. Forward speed is constant (80 in the City scene); sideways and vertical speed are 70.",
+  "why": "Without it nothing moves: ground recycling, building spawning and scoring all follow this plane's position.",
+  "gotcha": "The serialized 'ground' field is never read. Forward speed never increases, so the game does not get harder over time."
+ },
+ "PlaneController.planeGetter": {
+  "what": "Read-only access to the plane's Rigidbody.",
+  "why": "ScoreController needs the plane's height. Without this it could not apply the height-50 scoring rule."
+ },
+ "PlaneController.Awake": {
+  "what": "Stores the Rigidbody that every physics step then uses.",
+  "why": "If it fails, movement and scoring both throw null errors. RequireComponent on the class guarantees the Rigidbody exists."
+ },
+ "PlaneController.Update": {
+  "what": "Samples the Horizontal and Vertical axes each frame, and stops sampling after game over.",
+  "why": "Keeps input reading per frame and movement in the physics step, so short key presses are not missed."
+ },
+ "PlaneController.FixedUpdate": {
+  "what": "Calls move() on every physics step until game over.",
+  "why": "Its game-over check is what takes control away from the player after a crash.",
+  "gotcha": "Velocity is not reset on game over, so the plane can keep drifting after a crash."
+ },
+ "PlaneController.move": {
+  "what": "Plays the Tilt Left or Tilt Right animation, then sets the velocity from the current input and the constant forward speed.",
+  "why": "This is the whole flight feel. It also stops the plane climbing above 200, so nobody can fly over the cave mountain. A boost or speed ramp would be added here.",
+  "gotcha": "Fetches the Animator with GetComponent on every physics step; caching it in Awake would be cheaper."
+ },
+ "PlaneController.OnCollisionEnter": {
+  "what": "Ends the game when the plane hits anything tagged Obstacle.",
+  "why": "The only way to lose. Buildings, the ground and both side walls carry the Obstacle tag, so all of them are deadly.",
+  "gotcha": "Matches on the tag. New hazards such as cave walls do nothing unless they have a collider and the Obstacle tag."
+ },
+ "GameManager": {
+  "what": "Scene singleton holding the game-over and paused state, plus the restart button and the two UI animators.",
+  "why": "Every gameplay script asks it whether the game is over. If it is missing from the scene, they throw null errors every frame."
+ },
+ "GameManager.Awake": {
+  "what": "Registers the singleton and hides the restart button.",
+  "why": "Runs before other scripts' Update, so GameManager.Instance is ready when they need it.",
+  "gotcha": "A duplicate destroys itself but still runs the line that hides the restart button."
+ },
+ "GameManager.IsGameOver": {
+  "what": "Read-only flag that is true after the first deadly hit.",
+  "why": "The shared stop signal for the plane and the score. New gameplay systems should check it too."
+ },
+ "GameManager.Update": {
+  "what": "Toggles pause when Space is pressed, unless the game is over.",
+  "why": "The only pause control: the scene has no pause button wired to a click.",
+  "gotcha": "Keyboard only, so pausing is not possible on a phone."
+ },
+ "GameManager.GameOver": {
+  "what": "Sets the game-over flag once, plays the blinking text and shows the restart button.",
+  "why": "Without it a crash would have no effect. The early return stops several hits from triggering it repeatedly."
+ },
+ "GameManager.TogglePause": {
+  "what": "Flips the paused state. Pausing plays an animation and then freezes time; resuming restores time at once.",
+  "why": "The older instant freeze was replaced (cc72154, 2026-07-11) because frozen time would also have frozen the pause animation.",
+  "issue": "bug",
+  "gotcha": "BUG: pressing Space twice within 0.25 s resumes the game, but the earlier coroutine still runs and freezes time. The game then looks unpaused but is stuck until Space is pressed twice more. Stopping the coroutine on resume fixes it."
+ },
+ "GameManager.GameOverAction": {
+  "what": "Waits 0.25 s for the pause animation to finish, then freezes time.",
+  "why": "Lets the animation play before time stops.",
+  "gotcha": "Misleading name: it belongs to pausing, not to game over. See the bug on TogglePause."
+ },
+ "GameManager.RestartGame": {
+  "what": "Restores normal time and reloads the current scene.",
+  "why": "Called by the Restart button's OnClick in the City scene, so no code calls it. Without the time reset, a restart after a freeze would load a frozen game."
+ },
+ "ScoreController": {
+  "what": "Adds or removes one point per physics step and writes the total to the on-screen text.",
+  "why": "The only reward in the game. Near misses, combos and coin points would be added here.",
+  "gotcha": "Has a serialized BuildingSpawner reference that is never used."
+ },
+ "ScoreController.Start": {
+  "what": "Sets the score to zero.",
+  "why": "Makes the starting value explicit; the scene reload on restart already resets it."
+ },
+ "ScoreController.Update": {
+  "what": "Checks whether the plane is above height 50 and records whether it may earn points.",
+  "why": "Stops players from flying safely over the city: the tallest roofs reach exactly 50. The limit is ignored inside caves, which can climb higher.",
+  "gotcha": "The 50 is typed into the code. Changing the spawner's maxHeight without changing this breaks the rule."
+ },
+ "ScoreController.FixedUpdate": {
+  "what": "Runs scoreUpdate on every physics step until game over.",
+  "why": "Ties scoring to game time, so the score stops while the game is paused."
+ },
+ "ScoreController.scoreUpdate": {
+  "what": "Adds a point below height 50, or 3 inside a cave. Removes one above 50 in the city. Then refreshes the text.",
+  "why": "The full scoring rule, about 50 points a second at Unity's default physics rate.",
+  "gotcha": "Risk is not rewarded: skimming a building scores the same as empty air. The score can also go below zero."
+ },
+ "GroundManager": {
+  "what": "Endless-runner recycling: moves tiles that are behind the plane to the front of the line.",
+  "why": "Without it the plane would run out of floor and walls.",
+  "gotcha": "Used three times in the City scene: once for the ground and once for each side wall. The walls sit at about x = -578 and x = 542 and are deadly. SWITCHED OFF in the City scene: the game is now cave-only."
+ },
+ "GroundManager.Update": {
+  "what": "Checks each tile every frame and recycles any that is more than groundLength behind the plane.",
+  "why": "Decides when a tile is no longer needed. groundLength is 1000 for the ground and 2000 for the walls."
+ },
+ "GroundManager.MoveGroundToFront": {
+  "what": "Finds the farthest tile and places the given tile groundLength beyond it.",
+  "why": "Keeps the floor continuous without creating new objects. The same approach would suit recycled cave tunnel pieces.",
+  "gotcha": "Assumes tiles are spaced by the same groundLength; pieces of different lengths would leave gaps or overlap."
+ },
+ "Building": {
+  "what": "An empty component attached to the Building prefab.",
+  "why": "Nothing breaks if it is removed from both the prefab and the project.",
+  "issue": "dead",
+  "gotcha": "DEAD: contains no code and nothing refers to it. It could become the home for near-miss detection."
+ },
+ "BuildingPool": {
+  "what": "Creates all buildings once at startup (400 in the City scene) and hands them out for reuse.",
+  "why": "Without pooling, constantly creating and destroying buildings would cause stutter.",
+  "gotcha": "SWITCHED OFF in the City scene: the game is now cave-only."
+ },
+ "BuildingPool.Awake": {
+  "what": "Creates poolSize inactive buildings and queues them.",
+  "why": "Runs in Awake so the pool is full before BuildingSpawner.Start asks for buildings."
+ },
+ "BuildingPool.getBuilding": {
+  "what": "Takes a building from the queue and activates it, or returns null when the pool is empty.",
+  "why": "The spawner's only source of buildings.",
+  "gotcha": "Returns null instead of growing. See the freeze risk on SpawnBuilding."
+ },
+ "BuildingPool.returnBuildingToPool": {
+  "what": "Deactivates a building and puts it back in the queue.",
+  "why": "Without it the pool would run dry and spawning would stop."
+ },
+ "BuildingSpawner": {
+  "what": "Fills the space ahead of the plane with randomly placed and sized buildings, and recycles those left behind.",
+  "why": "Creates all the obstacles. On 2026-07-11 (2e73b02) it replaced a much larger chunk-based city generator.",
+  "gotcha": "Buildings spawn from x = -650 to 600, but the walls are at -578 and 542, so roughly 10% land outside the walls and are wasted. Buildings are centred at height 0 but the ground is at -50, so all but the tallest float above it. SWITCHED OFF in the City scene: the game is now cave-only."
+ },
+ "BuildingSpawner.Start": {
+  "what": "Places the first 350 buildings, beginning 20 units ahead of the plane.",
+  "why": "Makes sure the city is already there when the game begins.",
+  "gotcha": "There is no clear zone in front of the plane, so a building can appear almost directly ahead at the start."
+ },
+ "BuildingSpawner.Update": {
+  "what": "Spawns until the city reaches 500 units ahead, then recycles buildings behind the plane.",
+  "why": "Keeps the city endless.",
+  "gotcha": "Contains the loop that can hang if the pool runs out. See SpawnBuilding."
+ },
+ "BuildingSpawner.SpawnBuilding": {
+  "what": "Skips any cave gap, takes one building from the pool, gives it a random position, height (25 to 100) and width, then moves the spawn point forward 3 to 5 units.",
+  "why": "Sets the city's density and shape. Difficulty scaling would be added here.",
+  "gotcha": "Moves the spawn point before checking the pool. The old order could freeze the game if the pool ran empty."
+ },
+ "BuildingSpawner.CheckBuildingsBehindPlayer": {
+  "what": "Returns every building more than 50 units behind the plane to the pool.",
+  "why": "Supplies the pool with buildings to reuse. It loops backwards so that removing items is safe."
+ },
+ "CoinPool": {
+  "what": "A pool of 50 coins, built the same way as BuildingPool.",
+  "why": "Groundwork for the coins listed under Upcoming Features in the README. Nothing breaks without it today.",
+  "issue": "dead",
+  "gotcha": "DEAD so far: it creates 50 hidden coins at startup, but no script ever takes one, so coins never appear. SWITCHED OFF in the City scene: the game is now cave-only."
+ },
+ "CoinPool.Awake": {
+  "what": "Creates poolSize inactive coins and queues them.",
+  "why": "Prepares coins for a coin spawner that does not exist yet."
+ },
+ "CoinPool.GetCoin": {
+  "what": "Takes a coin from the queue and activates it, or returns null when empty.",
+  "why": "The entry point a future coin spawner would use.",
+  "issue": "dead",
+  "gotcha": "DEAD so far: no script calls it."
+ },
+ "CoinPool.ReturnCoin": {
+  "what": "Deactivates a coin and puts it back in the queue.",
+  "why": "Would be used when a coin is collected or passed.",
+  "issue": "dead",
+  "gotcha": "DEAD so far: no script calls it."
+ },
+ "PlaneController.SteerScale": {
+  "what": "Multiplier on sideways and vertical speed, normally 1.",
+  "why": "CaveDirector lowers it to 0.5 inside caves. At full steering a tunnel can be crossed in under a second, which is too twitchy."
+ },
+ "BuildingSpawner.SetGap": {
+  "what": "Sets a stretch of the course where no buildings are placed.",
+  "why": "CaveDirector calls it so buildings never appear in front of or inside a cave."
+ },
+ "CaveDirector": {
+  "what": "Builds the cave from random pieces, decorates it, changes the lighting and recycles what the plane has passed.",
+  "why": "This is now the whole level. In endless mode the tunnel never ends and is always built 900 units ahead.",
+  "gotcha": "Untick Endless to alternate caves with the city, and switch the city objects back on."
+ },
+ "CaveDirector.InCave": {
+  "what": "True while the plane is between the cave mouth and the exit.",
+  "why": "Scoring depends on it. Use it for any future cave-only feature."
+ },
+ "CaveDirector.ScoreMultiplier": {
+  "what": "Score bonus inside a cave, currently 1.",
+  "why": "Only useful when caves alternate with the city, as a reward for the harder zone."
+ },
+ "CaveDirector.Awake": {
+  "what": "Registers itself, remembers the normal lighting, applies the theme and plans the first cave.",
+  "why": "Must run before BuildingSpawner.Start, so the first buildings already leave room for the cave."
+ },
+ "CaveDirector.OnDestroy": {
+  "what": "Puts the sky lighting back to normal.",
+  "why": "Without it, restarting from inside a cave could start the next game too dark."
+ },
+ "CaveDirector.PlanCave": {
+  "what": "Works out where the cave starts and ends. In endless mode the end is set out of reach.",
+  "why": "Building, lighting and scoring all use these two positions."
+ },
+ "CaveDirector.ApplyTheme": {
+  "what": "Copies the theme's colours to the cave materials and shader.",
+  "why": "The single place where a cave's look is set, so a new style needs only a new theme asset."
+ },
+ "CaveDirector.Update": {
+  "what": "Starts building the cave, updates lighting and messages, and recycles what is behind the plane.",
+  "why": "Drives the whole level."
+ },
+ "CaveDirector.UpdateAtmosphere": {
+  "what": "Fades the light and steering near the mouth and exit, moves the headlight with the plane, and sends the next 12 crystal glows to the shader.",
+  "why": "Fakes all cave lighting without real-time lights, which would be slow on phones.",
+  "gotcha": "Glows must stay sorted by distance. BuildCave adds them in order."
+ },
+ "CaveDirector.UpdateMessage": {
+  "what": "Shows CAVE AHEAD, with arrows when the plane is off to one side, and the cave's name on entry.",
+  "why": "Players need warning: the mountain fills the whole course, so missing the mouth means crashing."
+ },
+ "CaveDirector.BuildCave": {
+  "what": "Places the entrance, then tunnels one per frame. In endless mode it keeps going, waiting whenever the tunnel is far enough ahead.",
+  "why": "Spreading the work over frames avoids a stutter."
+ },
+ "CaveDirector.PickTunnel": {
+  "what": "Picks a random tunnel that differs from the last one and keeps the cave above ground and inside the city walls.",
+  "why": "Without the limits, repeated bends or dives could push the cave through a wall or the ground."
+ },
+ "CaveDirector.PlacePiece": {
+  "what": "Puts a tunnel piece at the current end of the cave and moves that end forward.",
+  "why": "This is what makes the pieces line up. It syncs physics at once so obstacles can be placed on the walls."
+ },
+ "CaveDirector.Decorate": {
+  "what": "Adds up to three rows of obstacles to a tunnel, with crystals on both walls before each.",
+  "why": "The difficulty control: the chance of each row rises by 10% every 12 tunnels, until every row has obstacles."
+ },
+ "CaveDirector.AddObstacleRow": {
+  "what": "Places one of five patterns: ceiling spikes, floor spikes, one of each, a pillar, or a pair of ceiling spikes with a boulder.",
+  "why": "Each pattern leaves an open way through. Add new cave hazards here.",
+  "gotcha": "Any new pattern must leave a gap reachable at half steering speed."
+ },
+ "CaveDirector.AddSpike": {
+  "what": "Finds the tunnel wall in a direction and fixes a spike or boulder to it, leaning towards vertical.",
+  "why": "Lets props fit any tunnel shape without placing them by hand."
+ },
+ "CaveDirector.AddCrystal": {
+  "what": "Fixes a crystal cluster to the wall and records its glow.",
+  "why": "Crystals light the cave and mark its edges.",
+  "gotcha": "Crystals have no collider, so the plane passes through them."
+ },
+ "CaveDirector.Pick": {
+  "what": "Returns a random prefab from a set.",
+  "why": "Gives obstacles and crystals their variety."
+ },
+ "CaveDirector.Take": {
+  "what": "Reuses a spare object or creates one, then positions and shows it.",
+  "why": "Avoids creating and destroying a whole cave each time."
+ },
+ "CaveDirector.ReleaseAll": {
+  "what": "Recycles a whole finished cave at once.",
+  "why": "Used only when caves alternate with the city."
+ },
+ "CavePiece": {
+  "what": "Data for one tunnel section: its length, how far its end is offset, and whether it allows obstacles.",
+  "why": "Lets any piece follow any other, since every opening is the same size and faces forward.",
+  "gotcha": "Length and offset must match the shapes in BlenderSource/build_cave.py."
+ },
+ "CavePiece.Awake": {
+  "what": "Stores the wall collider.",
+  "why": "FindWall needs it to place props."
+ },
+ "CavePiece.CenterAt": {
+  "what": "Returns the middle of the tunnel at a given point along it.",
+  "why": "Follows the same curve as the Blender model, so props are aimed from the true centre in bends."
+ },
+ "CavePiece.FindWall": {
+  "what": "Finds the wall in a given direction from the tunnel centre.",
+  "why": "Every spike, boulder and crystal is placed with it."
+ },
+ "CaveTheme": {
+  "what": "Asset holding one cave style's name, colours, fog and headlight range.",
+  "why": "The planned dark, jewel, starry, water and volcanic caves can reuse the same tunnels with a new theme asset.",
+  "gotcha": "Only colours change today. Theme-specific props and hazards are not supported yet."
+ },
+ "CaveDirector.Instance": {
+  "what": "Shared access to the cave director in the scene.",
+  "why": "ScoreController uses it to ask whether the plane is in a cave. It is empty in a scene without caves, so check for that first."
+ },
+ "CaveDirector.PlaneZ": {
+  "what": "How far forward the plane is.",
+  "why": "Every cave decision, from when to build to when to recycle, depends on this distance."
+ },
+ "ScoreController.InCave": {
+  "what": "Asks CaveDirector whether the plane is in a cave, and answers no if there is no director.",
+  "why": "Lets scoring still work in a scene that has no caves."
+ },
+ "CaveDirector.MoveFarCap": {
+  "what": "Moves a rock-coloured panel to the unfinished end of the tunnel.",
+  "why": "Without it, bright sky would show through the far end."
+ },
+ "CaveDirector.ReleaseBehind": {
+  "what": "Recycles every piece, obstacle and crystal the plane has passed.",
+  "why": "Keeps memory steady in an endless run."
+ },
+ "CaveDirector.Release": {
+  "what": "Hides one object and stores it for reuse.",
+  "why": "Shared by both ways of clearing the cave."
+ }
+}

@@ -1,0 +1,1241 @@
+{
+ "nodes": [
+  {
+   "id": "CaveDirector",
+   "label": "CaveDirector",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L10",
+   "layer": 5,
+   "in": 0,
+   "out": 28
+  },
+  {
+   "id": "CaveDirector.Instance",
+   "label": "CaveDirector.Instance",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L14",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.InCave",
+   "label": "CaveDirector.InCave",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L66",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.ScoreMultiplier",
+   "label": "CaveDirector.ScoreMultiplier",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L67",
+   "layer": 5,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.PlaneZ",
+   "label": "CaveDirector.PlaneZ",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L69",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.Awake",
+   "label": "CaveDirector.Awake",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L71",
+   "layer": 5,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "CaveDirector.OnDestroy",
+   "label": "CaveDirector.OnDestroy",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L81",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.PlanCave",
+   "label": "CaveDirector.PlanCave",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L86",
+   "layer": 5,
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "CaveDirector.ApplyTheme",
+   "label": "CaveDirector.ApplyTheme",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L96",
+   "layer": 5,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.Update",
+   "label": "CaveDirector.Update",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L109",
+   "layer": 5,
+   "in": 1,
+   "out": 6
+  },
+  {
+   "id": "CaveDirector.UpdateAtmosphere",
+   "label": "CaveDirector.UpdateAtmosphere",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L139",
+   "layer": 5,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "CaveDirector.UpdateMessage",
+   "label": "CaveDirector.UpdateMessage",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L159",
+   "layer": 5,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "CaveDirector.BuildCave",
+   "label": "CaveDirector.BuildCave",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L181",
+   "layer": 5,
+   "in": 2,
+   "out": 5
+  },
+  {
+   "id": "CaveDirector.PickTunnel",
+   "label": "CaveDirector.PickTunnel",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L216",
+   "layer": 5,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "CaveDirector.PlacePiece",
+   "label": "CaveDirector.PlacePiece",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L232",
+   "layer": 5,
+   "in": 2,
+   "out": 2
+  },
+  {
+   "id": "CaveDirector.Decorate",
+   "label": "CaveDirector.Decorate",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L241",
+   "layer": 5,
+   "in": 2,
+   "out": 3
+  },
+  {
+   "id": "CaveDirector.AddObstacleRow",
+   "label": "CaveDirector.AddObstacleRow",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L258",
+   "layer": 5,
+   "in": 2,
+   "out": 5
+  },
+  {
+   "id": "CaveDirector.AddSpike",
+   "label": "CaveDirector.AddSpike",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L286",
+   "layer": 5,
+   "in": 2,
+   "out": 4
+  },
+  {
+   "id": "CaveDirector.AddCrystal",
+   "label": "CaveDirector.AddCrystal",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L296",
+   "layer": 5,
+   "in": 3,
+   "out": 4
+  },
+  {
+   "id": "CaveDirector.Pick",
+   "label": "CaveDirector.Pick",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L306",
+   "layer": 5,
+   "in": 4,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.Take",
+   "label": "CaveDirector.Take",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L308",
+   "layer": 5,
+   "in": 5,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.MoveFarCap",
+   "label": "CaveDirector.MoveFarCap",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L324",
+   "layer": 5,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.ReleaseBehind",
+   "label": "CaveDirector.ReleaseBehind",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L338",
+   "layer": 5,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "CaveDirector.ReleaseAll",
+   "label": "CaveDirector.ReleaseAll",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L356",
+   "layer": 5,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "CaveDirector.Release",
+   "label": "CaveDirector.Release",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L364",
+   "layer": 5,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "CavePiece",
+   "label": "CavePiece",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L4",
+   "layer": 5,
+   "in": 7,
+   "out": 3
+  },
+  {
+   "id": "CavePiece.Awake",
+   "label": "CavePiece.Awake",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L14",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CavePiece.CenterAt",
+   "label": "CavePiece.CenterAt",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L20",
+   "layer": 5,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "CavePiece.FindWall",
+   "label": "CavePiece.FindWall",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L27",
+   "layer": 5,
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "CaveTheme",
+   "label": "CaveTheme",
+   "file": "Assets/Assets/Scripts/Cave/CaveTheme.cs",
+   "line": "L4",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CoinPool",
+   "label": "CoinPool",
+   "file": "Assets/Assets/Scripts/CoinPool.cs",
+   "line": "L4",
+   "layer": 4,
+   "in": 0,
+   "out": 3
+  },
+  {
+   "id": "CoinPool.Awake",
+   "label": "CoinPool.Awake",
+   "file": "Assets/Assets/Scripts/CoinPool.cs",
+   "line": "L11",
+   "layer": 4,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CoinPool.GetCoin",
+   "label": "CoinPool.GetCoin",
+   "file": "Assets/Assets/Scripts/CoinPool.cs",
+   "line": "L21",
+   "layer": 4,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CoinPool.ReturnCoin",
+   "label": "CoinPool.ReturnCoin",
+   "file": "Assets/Assets/Scripts/CoinPool.cs",
+   "line": "L32",
+   "layer": 4,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "GameManager",
+   "label": "GameManager",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L5",
+   "layer": 2,
+   "in": 0,
+   "out": 7
+  },
+  {
+   "id": "GameManager.Awake",
+   "label": "GameManager.Awake",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L16",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "GameManager.IsGameOver",
+   "label": "GameManager.IsGameOver",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L26",
+   "layer": 2,
+   "in": 6,
+   "out": 0
+  },
+  {
+   "id": "GameManager.Update",
+   "label": "GameManager.Update",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L28",
+   "layer": 2,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "GameManager.GameOver",
+   "label": "GameManager.GameOver",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L39",
+   "layer": 2,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "GameManager.TogglePause",
+   "label": "GameManager.TogglePause",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L52",
+   "layer": 2,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "GameManager.GameOverAction",
+   "label": "GameManager.GameOverAction",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L70",
+   "layer": 2,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "GameManager.RestartGame",
+   "label": "GameManager.RestartGame",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L76",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "GroundManager",
+   "label": "GroundManager",
+   "file": "Assets/Assets/Scripts/GroundManager.cs",
+   "line": "L6",
+   "layer": 3,
+   "in": 0,
+   "out": 2
+  },
+  {
+   "id": "GroundManager.Update",
+   "label": "GroundManager.Update",
+   "file": "Assets/Assets/Scripts/GroundManager.cs",
+   "line": "L12",
+   "layer": 3,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "GroundManager.MoveGroundToFront",
+   "label": "GroundManager.MoveGroundToFront",
+   "file": "Assets/Assets/Scripts/GroundManager.cs",
+   "line": "L23",
+   "layer": 3,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "Building",
+   "label": "Building",
+   "file": "Assets/Assets/Scripts/Obstacles/Building.cs",
+   "line": "L3",
+   "layer": 3,
+   "in": 0,
+   "out": 0
+  },
+  {
+   "id": "BuildingPool",
+   "label": "BuildingPool",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs",
+   "line": "L5",
+   "layer": 4,
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "BuildingPool.Awake",
+   "label": "BuildingPool.Awake",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs",
+   "line": "L15",
+   "layer": 4,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "BuildingPool.getBuilding",
+   "label": "BuildingPool.getBuilding",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs",
+   "line": "L27",
+   "layer": 4,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "BuildingPool.returnBuildingToPool",
+   "label": "BuildingPool.returnBuildingToPool",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs",
+   "line": "L38",
+   "layer": 4,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "BuildingSpawner",
+   "label": "BuildingSpawner",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs",
+   "line": "L5",
+   "layer": 3,
+   "in": 2,
+   "out": 6
+  },
+  {
+   "id": "BuildingSpawner.SetGap",
+   "label": "BuildingSpawner.SetGap",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs",
+   "line": "L28",
+   "layer": 3,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "BuildingSpawner.Start",
+   "label": "BuildingSpawner.Start",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs",
+   "line": "L34",
+   "layer": 3,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "BuildingSpawner.Update",
+   "label": "BuildingSpawner.Update",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs",
+   "line": "L42",
+   "layer": 3,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "BuildingSpawner.SpawnBuilding",
+   "label": "BuildingSpawner.SpawnBuilding",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs",
+   "line": "L57",
+   "layer": 3,
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "BuildingSpawner.CheckBuildingsBehindPlayer",
+   "label": "BuildingSpawner.CheckBuildingsBehindPlayer",
+   "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs",
+   "line": "L86",
+   "layer": 3,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "PlaneController",
+   "label": "PlaneController",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L3",
+   "layer": 1,
+   "in": 2,
+   "out": 7
+  },
+  {
+   "id": "PlaneController.SteerScale",
+   "label": "PlaneController.SteerScale",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L15",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.planeGetter",
+   "label": "PlaneController.planeGetter",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L19",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.Awake",
+   "label": "PlaneController.Awake",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L24",
+   "layer": 1,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.Update",
+   "label": "PlaneController.Update",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L29",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "PlaneController.FixedUpdate",
+   "label": "PlaneController.FixedUpdate",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L38",
+   "layer": 1,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "PlaneController.move",
+   "label": "PlaneController.move",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L46",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.OnCollisionEnter",
+   "label": "PlaneController.OnCollisionEnter",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L72",
+   "layer": 1,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "ScoreController",
+   "label": "ScoreController",
+   "file": "Assets/Assets/Scripts/ScoreController.cs",
+   "line": "L6",
+   "layer": 2,
+   "in": 0,
+   "out": 7
+  },
+  {
+   "id": "ScoreController.InCave",
+   "label": "ScoreController.InCave",
+   "file": "Assets/Assets/Scripts/ScoreController.cs",
+   "line": "L16",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "ScoreController.Start",
+   "label": "ScoreController.Start",
+   "file": "Assets/Assets/Scripts/ScoreController.cs",
+   "line": "L19",
+   "layer": 2,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "ScoreController.Update",
+   "label": "ScoreController.Update",
+   "file": "Assets/Assets/Scripts/ScoreController.cs",
+   "line": "L24",
+   "layer": 2,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "ScoreController.FixedUpdate",
+   "label": "ScoreController.FixedUpdate",
+   "file": "Assets/Assets/Scripts/ScoreController.cs",
+   "line": "L40",
+   "layer": 2,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "ScoreController.scoreUpdate",
+   "label": "ScoreController.scoreUpdate",
+   "file": "Assets/Assets/Scripts/ScoreController.cs",
+   "line": "L48",
+   "layer": 2,
+   "in": 2,
+   "out": 1
+  }
+ ],
+ "edges": [
+  {
+   "s": "BuildingPool",
+   "t": "BuildingPool.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingPool",
+   "t": "BuildingPool.getBuilding",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingPool",
+   "t": "BuildingPool.returnBuildingToPool",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingSpawner",
+   "t": "BuildingPool",
+   "r": "references"
+  },
+  {
+   "s": "BuildingSpawner",
+   "t": "BuildingSpawner.CheckBuildingsBehindPlayer",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingSpawner",
+   "t": "BuildingSpawner.SetGap",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingSpawner",
+   "t": "BuildingSpawner.SpawnBuilding",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingSpawner",
+   "t": "BuildingSpawner.Start",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingSpawner",
+   "t": "BuildingSpawner.Update",
+   "r": "has member"
+  },
+  {
+   "s": "BuildingSpawner.CheckBuildingsBehindPlayer",
+   "t": "BuildingPool.returnBuildingToPool",
+   "r": "calls"
+  },
+  {
+   "s": "BuildingSpawner.SpawnBuilding",
+   "t": "BuildingPool.getBuilding",
+   "r": "calls"
+  },
+  {
+   "s": "BuildingSpawner.Start",
+   "t": "BuildingSpawner.SpawnBuilding",
+   "r": "calls"
+  },
+  {
+   "s": "BuildingSpawner.Update",
+   "t": "BuildingSpawner.CheckBuildingsBehindPlayer",
+   "r": "calls"
+  },
+  {
+   "s": "BuildingSpawner.Update",
+   "t": "BuildingSpawner.SpawnBuilding",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "BuildingSpawner",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.AddCrystal",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.AddObstacleRow",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.AddSpike",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.ApplyTheme",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.BuildCave",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Decorate",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.InCave",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Instance",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.MoveFarCap",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.OnDestroy",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Pick",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.PickTunnel",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.PlacePiece",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.PlanCave",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.PlaneZ",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Release",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.ReleaseAll",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.ReleaseBehind",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.ScoreMultiplier",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Take",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.Update",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.UpdateAtmosphere",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.UpdateMessage",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveTheme",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "PlaneController",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.AddCrystal",
+   "t": "CaveDirector.Pick",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddCrystal",
+   "t": "CaveDirector.Take",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddCrystal",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.AddCrystal",
+   "t": "CavePiece.FindWall",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddObstacleRow",
+   "t": "CaveDirector.AddSpike",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddObstacleRow",
+   "t": "CaveDirector.Pick",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddObstacleRow",
+   "t": "CaveDirector.Take",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddObstacleRow",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.AddObstacleRow",
+   "t": "CavePiece.CenterAt",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddSpike",
+   "t": "CaveDirector.Pick",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddSpike",
+   "t": "CaveDirector.Take",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.AddSpike",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.AddSpike",
+   "t": "CavePiece.FindWall",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Awake",
+   "t": "CaveDirector.ApplyTheme",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Awake",
+   "t": "CaveDirector.PlanCave",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.BuildCave",
+   "t": "CaveDirector.AddCrystal",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.BuildCave",
+   "t": "CaveDirector.Decorate",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.BuildCave",
+   "t": "CaveDirector.MoveFarCap",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.BuildCave",
+   "t": "CaveDirector.PickTunnel",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.BuildCave",
+   "t": "CaveDirector.PlacePiece",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Decorate",
+   "t": "CaveDirector.AddCrystal",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Decorate",
+   "t": "CaveDirector.AddObstacleRow",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Decorate",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.PickTunnel",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.PlacePiece",
+   "t": "CaveDirector.Take",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.PlacePiece",
+   "t": "CavePiece",
+   "r": "references"
+  },
+  {
+   "s": "CaveDirector.PlanCave",
+   "t": "BuildingSpawner.SetGap",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.ReleaseAll",
+   "t": "CaveDirector.Release",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.ReleaseBehind",
+   "t": "CaveDirector.Release",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Update",
+   "t": "CaveDirector.BuildCave",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Update",
+   "t": "CaveDirector.PlanCave",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Update",
+   "t": "CaveDirector.ReleaseAll",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Update",
+   "t": "CaveDirector.ReleaseBehind",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Update",
+   "t": "CaveDirector.UpdateAtmosphere",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.Update",
+   "t": "CaveDirector.UpdateMessage",
+   "r": "calls"
+  },
+  {
+   "s": "CaveDirector.UpdateAtmosphere",
+   "t": "PlaneController.SteerScale",
+   "r": "reads"
+  },
+  {
+   "s": "CaveDirector.UpdateMessage",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "CavePiece",
+   "t": "CavePiece.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "CavePiece",
+   "t": "CavePiece.CenterAt",
+   "r": "has member"
+  },
+  {
+   "s": "CavePiece",
+   "t": "CavePiece.FindWall",
+   "r": "has member"
+  },
+  {
+   "s": "CavePiece.FindWall",
+   "t": "CavePiece.CenterAt",
+   "r": "calls"
+  },
+  {
+   "s": "CoinPool",
+   "t": "CoinPool.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "CoinPool",
+   "t": "CoinPool.GetCoin",
+   "r": "has member"
+  },
+  {
+   "s": "CoinPool",
+   "t": "CoinPool.ReturnCoin",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.GameOver",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.GameOverAction",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.IsGameOver",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.RestartGame",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.TogglePause",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.Update",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager.TogglePause",
+   "t": "GameManager.GameOverAction",
+   "r": "calls"
+  },
+  {
+   "s": "GameManager.Update",
+   "t": "GameManager.TogglePause",
+   "r": "calls"
+  },
+  {
+   "s": "GroundManager",
+   "t": "GroundManager.MoveGroundToFront",
+   "r": "has member"
+  },
+  {
+   "s": "GroundManager",
+   "t": "GroundManager.Update",
+   "r": "has member"
+  },
+  {
+   "s": "GroundManager.Update",
+   "t": "GroundManager.MoveGroundToFront",
+   "r": "calls"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.FixedUpdate",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.OnCollisionEnter",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.SteerScale",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.Update",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.move",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.planeGetter",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController.FixedUpdate",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "PlaneController.FixedUpdate",
+   "t": "PlaneController.move",
+   "r": "calls"
+  },
+  {
+   "s": "PlaneController.OnCollisionEnter",
+   "t": "GameManager.GameOver",
+   "r": "calls"
+  },
+  {
+   "s": "PlaneController.Update",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "ScoreController",
+   "t": "BuildingSpawner",
+   "r": "references"
+  },
+  {
+   "s": "ScoreController",
+   "t": "PlaneController",
+   "r": "references"
+  },
+  {
+   "s": "ScoreController",
+   "t": "ScoreController.FixedUpdate",
+   "r": "has member"
+  },
+  {
+   "s": "ScoreController",
+   "t": "ScoreController.InCave",
+   "r": "has member"
+  },
+  {
+   "s": "ScoreController",
+   "t": "ScoreController.Start",
+   "r": "has member"
+  },
+  {
+   "s": "ScoreController",
+   "t": "ScoreController.Update",
+   "r": "has member"
+  },
+  {
+   "s": "ScoreController",
+   "t": "ScoreController.scoreUpdate",
+   "r": "has member"
+  },
+  {
+   "s": "ScoreController.FixedUpdate",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "ScoreController.FixedUpdate",
+   "t": "ScoreController.scoreUpdate",
+   "r": "calls"
+  },
+  {
+   "s": "ScoreController.Update",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "ScoreController.Update",
+   "t": "PlaneController.planeGetter",
+   "r": "reads"
+  },
+  {
+   "s": "ScoreController.scoreUpdate",
+   "t": "CaveDirector.ScoreMultiplier",
+   "r": "reads"
+  }
+ ]
+}
