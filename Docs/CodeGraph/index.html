@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sky Survivor code graph</title>
+<style>
+  :root{
+    --bg:#0d0f14; --surface:#161923; --surface2:#1c2030; --border:#252a3a;
+    --text:#e6e8ec; --text2:#9aa3b2; --text3:#6b7280; --hc:#845ef7;
+    --l0:#5d6478; --l1:#845ef7; --l2:#ff6b6b; --l3:#fab005;
+    --l4:#20c997; --l5:#4dabf7; --l6:#e64980; --l7:#868e96;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.5}
+  .layout{display:flex;height:100vh}
+  main{flex:1;overflow-y:auto;padding:24px 28px;position:relative}
+  #edges{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+  #edges path{fill:none;stroke:var(--border);stroke-width:1.2;opacity:.3;transition:.15s}
+  #edges path.hi-out{stroke:var(--hc);stroke-width:2;opacity:.95}
+  #edges path.hi-in{stroke:var(--hc);stroke-width:1.6;opacity:.7;stroke-dasharray:4 3}
+  #edges path.dim{opacity:.04}
+  .content{position:relative;z-index:2}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--text2);font-size:13px;margin-bottom:8px}
+  .hint{color:var(--text3);font-size:11.5px;margin-bottom:18px}
+  .hint b{color:var(--text2)}
+  .lane{margin-bottom:20px;border-left:3px solid var(--lc);padding-left:14px}
+  .lane-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--lc);margin-bottom:2px}
+  .lane-sub{color:var(--text3);font-size:11.5px;margin-bottom:10px}
+  .nodes{display:flex;flex-wrap:wrap;gap:8px}
+  .node{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;transition:.12s;min-width:0;position:relative}
+  .node:hover{border-color:var(--lc);background:var(--surface2)}
+  .node.sel{border-color:var(--lc);background:var(--surface2);box-shadow:0 0 0 2px var(--lc)}
+  .node.neigh-out{border-color:var(--hc)}
+  .node.neigh-in{border-color:var(--hc);border-style:dashed}
+  .node.faded{opacity:.28}
+  .node .lbl{font-family:"SFMono-Regular",Menlo,monospace;font-size:12.5px}
+  .node .deg{color:var(--text3);font-size:10.5px;margin-top:2px}
+  aside{width:390px;border-left:1px solid var(--border);background:var(--surface);overflow-y:auto;padding:22px 20px;z-index:3}
+  .p-empty{color:var(--text3);font-size:13px;line-height:1.7}
+  .p-file{font-family:monospace;font-size:11px;color:var(--text3);word-break:break-all;margin-bottom:12px}
+  .p-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin:14px 0 4px}
+  .p-val{font-size:13.5px;line-height:1.6}
+  .p-deg{display:flex;gap:16px;margin:10px 0 4px}
+  .p-deg span{font-size:12px;color:var(--text2)}
+  .p-deg b{color:var(--text);font-size:15px}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;background:var(--lc);color:#0d0f14}
+  .rel{font-size:12px;color:var(--text2);margin:3px 0;cursor:pointer}
+  .rel:hover{color:var(--text)}
+  .rel .arrow{color:var(--text3);font-family:monospace}
+  .rel .rt{color:var(--text3);font-size:10px;margin-left:4px}
+  .warn{background:#2a1e14;border-left:3px solid var(--l3);padding:10px 12px;border-radius:6px;font-size:12.5px;margin-top:16px;color:#ffd8a8}
+  .clr{float:right;font-size:11px;color:var(--text3);cursor:pointer;border:1px solid var(--border);border-radius:5px;padding:2px 8px}
+  .clr:hover{color:var(--text)}
+  .searchbar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  #search{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:9px 12px;outline:none}
+  #search:focus{border-color:var(--l1)}
+  .scount{font-size:11.5px;color:var(--text3);white-space:nowrap}
+  .cbox{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+  .results{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .results:empty{display:none}
+  .rchip{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:"SFMono-Regular",Menlo,monospace;font-size:12px;display:flex;align-items:center;gap:6px}
+  .rchip:hover{border-color:var(--l1)}
+  .rchip .rlayer{width:8px;height:8px;border-radius:2px}
+  .rchip .rfile{color:var(--text3);font-size:10px}
+  .node .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#3a4152}
+  .node.curated .dot{background:#20c997}
+  .node.hit{outline:2px solid var(--l1);outline-offset:1px}
+  .node.hidden{display:none}
+  .filterbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .fl{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)}
+  .fchip{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text3);cursor:pointer;display:inline-flex;align-items:center;gap:5px;user-select:none}
+  .fchip.on{color:var(--text);border-color:var(--fc);background:color-mix(in srgb, var(--fc) 16%, var(--surface))}
+  .fchip .fdot{width:8px;height:8px;border-radius:2px;background:var(--fc)}
+  .fchip:not(.on) .fdot{opacity:.3}
+  .btn{font-size:11px;padding:3px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text3);cursor:pointer}
+  .btn:hover{color:var(--text);border-color:var(--l1)}
+  .lane.hidden{display:none}
+#edges path:not(.hi-out):not(.hi-in):not(.dim){stroke:#6b7894;stroke-opacity:.6;opacity:1}
+.node.problem{outline:2px solid #ff6b6b;outline-offset:1px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <main>
+    <svg id="edges"></svg>
+    <div class="content">
+      <h1>Sky Survivor code graph</h1>
+      <div class="sub">How the gameplay scripts connect, what each part does and what breaks without it.</div>
+      <div class="hint">Lines are real links found in the code. Click a node: <b>solid</b> = what it uses, <b>dashed</b> = what uses it. A <b style="color:#ff6b6b">red outline</b> marks a bug or unused code.</div>
+      <div class="searchbar">
+        <input id="search" type="text" placeholder="Search by name or file…" autocomplete="off">
+        <span id="searchcount" class="scount"></span>
+        <label class="cbox"><input type="checkbox" id="onlyuncurated"> only problems</label>
+      </div>
+      <div class="filterbar">
+        <span class="fl">Groups</span>
+        <span id="layerchips"></span>
+        <span class="fl" style="margin-left:14px">Links</span>
+        <span id="relchips"></span>
+        <span class="btn" id="resetfilters">Reset</span>
+      </div>
+      <div id="results" class="results"></div>
+      <div id="lanes"></div>
+    </div>
+  </main>
+  <aside id="panel">
+    <div class="p-empty" id="panel-empty">Select a node to see its role and highlight its connections.</div>
+  </aside>
+</div>
+
+<script id="data" type="application/json">{"nodes": [{"id": "CaveDirector", "label": "CaveDirector", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L10", "layer": 5, "in": 0, "out": 28}, {"id": "CaveDirector.Instance", "label": "CaveDirector.Instance", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L14", "layer": 5, "in": 1, "out": 0}, {"id": "CaveDirector.InCave", "label": "CaveDirector.InCave", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L66", "layer": 5, "in": 1, "out": 0}, {"id": "CaveDirector.ScoreMultiplier", "label": "CaveDirector.ScoreMultiplier", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L67", "layer": 5, "in": 2, "out": 0}, {"id": "CaveDirector.PlaneZ", "label": "CaveDirector.PlaneZ", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L69", "layer": 5, "in": 1, "out": 0}, {"id": "CaveDirector.Awake", "label": "CaveDirector.Awake", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L71", "layer": 5, "in": 1, "out": 2}, {"id": "CaveDirector.OnDestroy", "label": "CaveDirector.OnDestroy", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L81", "layer": 5, "in": 1, "out": 0}, {"id": "CaveDirector.PlanCave", "label": "CaveDirector.PlanCave", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L86", "layer": 5, "in": 3, "out": 1}, {"id": "CaveDirector.ApplyTheme", "label": "CaveDirector.ApplyTheme", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L96", "layer": 5, "in": 2, "out": 0}, {"id": "CaveDirector.Update", "label": "CaveDirector.Update", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L109", "layer": 5, "in": 1, "out": 6}, {"id": "CaveDirector.UpdateAtmosphere", "label": "CaveDirector.UpdateAtmosphere", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L139", "layer": 5, "in": 2, "out": 1}, {"id": "CaveDirector.UpdateMessage", "label": "CaveDirector.UpdateMessage", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L159", "layer": 5, "in": 2, "out": 1}, {"id": "CaveDirector.BuildCave", "label": "CaveDirector.BuildCave", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L181", "layer": 5, "in": 2, "out": 5}, {"id": "CaveDirector.PickTunnel", "label": "CaveDirector.PickTunnel", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L216", "layer": 5, "in": 2, "out": 1}, {"id": "CaveDirector.PlacePiece", "label": "CaveDirector.PlacePiece", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L232", "layer": 5, "in": 2, "out": 2}, {"id": "CaveDirector.Decorate", "label": "CaveDirector.Decorate", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L241", "layer": 5, "in": 2, "out": 3}, {"id": "CaveDirector.AddObstacleRow", "label": "CaveDirector.AddObstacleRow", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L258", "layer": 5, "in": 2, "out": 5}, {"id": "CaveDirector.AddSpike", "label": "CaveDirector.AddSpike", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L286", "layer": 5, "in": 2, "out": 4}, {"id": "CaveDirector.AddCrystal", "label": "CaveDirector.AddCrystal", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L296", "layer": 5, "in": 3, "out": 4}, {"id": "CaveDirector.Pick", "label": "CaveDirector.Pick", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L306", "layer": 5, "in": 4, "out": 0}, {"id": "CaveDirector.Take", "label": "CaveDirector.Take", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L308", "layer": 5, "in": 5, "out": 0}, {"id": "CaveDirector.MoveFarCap", "label": "CaveDirector.MoveFarCap", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L324", "layer": 5, "in": 2, "out": 0}, {"id": "CaveDirector.ReleaseBehind", "label": "CaveDirector.ReleaseBehind", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L338", "layer": 5, "in": 2, "out": 1}, {"id": "CaveDirector.ReleaseAll", "label": "CaveDirector.ReleaseAll", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L356", "layer": 5, "in": 2, "out": 1}, {"id": "CaveDirector.Release", "label": "CaveDirector.Release", "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs", "line": "L364", "layer": 5, "in": 3, "out": 0}, {"id": "CavePiece", "label": "CavePiece", "file": "Assets/Assets/Scripts/Cave/CavePiece.cs", "line": "L4", "layer": 5, "in": 7, "out": 3}, {"id": "CavePiece.Awake", "label": "CavePiece.Awake", "file": "Assets/Assets/Scripts/Cave/CavePiece.cs", "line": "L14", "layer": 5, "in": 1, "out": 0}, {"id": "CavePiece.CenterAt", "label": "CavePiece.CenterAt", "file": "Assets/Assets/Scripts/Cave/CavePiece.cs", "line": "L20", "layer": 5, "in": 3, "out": 0}, {"id": "CavePiece.FindWall", "label": "CavePiece.FindWall", "file": "Assets/Assets/Scripts/Cave/CavePiece.cs", "line": "L27", "layer": 5, "in": 3, "out": 1}, {"id": "CaveTheme", "label": "CaveTheme", "file": "Assets/Assets/Scripts/Cave/CaveTheme.cs", "line": "L4", "layer": 5, "in": 1, "out": 0}, {"id": "CoinPool", "label": "CoinPool", "file": "Assets/Assets/Scripts/CoinPool.cs", "line": "L4", "layer": 4, "in": 0, "out": 3}, {"id": "CoinPool.Awake", "label": "CoinPool.Awake", "file": "Assets/Assets/Scripts/CoinPool.cs", "line": "L11", "layer": 4, "in": 1, "out": 0}, {"id": "CoinPool.GetCoin", "label": "CoinPool.GetCoin", "file": "Assets/Assets/Scripts/CoinPool.cs", "line": "L21", "layer": 4, "in": 1, "out": 0}, {"id": "CoinPool.ReturnCoin", "label": "CoinPool.ReturnCoin", "file": "Assets/Assets/Scripts/CoinPool.cs", "line": "L32", "layer": 4, "in": 1, "out": 0}, {"id": "GameManager", "label": "GameManager", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L5", "layer": 2, "in": 0, "out": 7}, {"id": "GameManager.Awake", "label": "GameManager.Awake", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L16", "layer": 2, "in": 1, "out": 0}, {"id": "GameManager.IsGameOver", "label": "GameManager.IsGameOver", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L26", "layer": 2, "in": 6, "out": 0}, {"id": "GameManager.Update", "label": "GameManager.Update", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L28", "layer": 2, "in": 1, "out": 1}, {"id": "GameManager.GameOver", "label": "GameManager.GameOver", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L39", "layer": 2, "in": 2, "out": 0}, {"id": "GameManager.TogglePause", "label": "GameManager.TogglePause", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L52", "layer": 2, "in": 2, "out": 1}, {"id": "GameManager.GameOverAction", "label": "GameManager.GameOverAction", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L70", "layer": 2, "in": 2, "out": 0}, {"id": "GameManager.RestartGame", "label": "GameManager.RestartGame", "file": "Assets/Assets/Scripts/Core/GameManager.cs", "line": "L76", "layer": 2, "in": 1, "out": 0}, {"id": "GroundManager", "label": "GroundManager", "file": "Assets/Assets/Scripts/GroundManager.cs", "line": "L6", "layer": 3, "in": 0, "out": 2}, {"id": "GroundManager.Update", "label": "GroundManager.Update", "file": "Assets/Assets/Scripts/GroundManager.cs", "line": "L12", "layer": 3, "in": 1, "out": 1}, {"id": "GroundManager.MoveGroundToFront", "label": "GroundManager.MoveGroundToFront", "file": "Assets/Assets/Scripts/GroundManager.cs", "line": "L23", "layer": 3, "in": 2, "out": 0}, {"id": "Building", "label": "Building", "file": "Assets/Assets/Scripts/Obstacles/Building.cs", "line": "L3", "layer": 3, "in": 0, "out": 0}, {"id": "BuildingPool", "label": "BuildingPool", "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs", "line": "L5", "layer": 4, "in": 1, "out": 3}, {"id": "BuildingPool.Awake", "label": "BuildingPool.Awake", "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs", "line": "L15", "layer": 4, "in": 1, "out": 0}, {"id": "BuildingPool.getBuilding", "label": "BuildingPool.getBuilding", "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs", "line": "L27", "layer": 4, "in": 2, "out": 0}, {"id": "BuildingPool.returnBuildingToPool", "label": "BuildingPool.returnBuildingToPool", "file": "Assets/Assets/Scripts/Obstacles/BuildingPool.cs", "line": "L38", "layer": 4, "in": 2, "out": 0}, {"id": "BuildingSpawner", "label": "BuildingSpawner", "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs", "line": "L5", "layer": 3, "in": 2, "out": 6}, {"id": "BuildingSpawner.SetGap", "label": "BuildingSpawner.SetGap", "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs", "line": "L28", "layer": 3, "in": 2, "out": 0}, {"id": "BuildingSpawner.Start", "label": "BuildingSpawner.Start", "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs", "line": "L34", "layer": 3, "in": 1, "out": 1}, {"id": "BuildingSpawner.Update", "label": "BuildingSpawner.Update", "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs", "line": "L42", "layer": 3, "in": 1, "out": 2}, {"id": "BuildingSpawner.SpawnBuilding", "label": "BuildingSpawner.SpawnBuilding", "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs", "line": "L57", "layer": 3, "in": 3, "out": 1}, {"id": "BuildingSpawner.CheckBuildingsBehindPlayer", "label": "BuildingSpawner.CheckBuildingsBehindPlayer", "file": "Assets/Assets/Scripts/Obstacles/BuildingSpawner.cs", "line": "L86", "layer": 3, "in": 2, "out": 1}, {"id": "PlaneController", "label": "PlaneController", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L3", "layer": 1, "in": 2, "out": 7}, {"id": "PlaneController.SteerScale", "label": "PlaneController.SteerScale", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L15", "layer": 1, "in": 2, "out": 0}, {"id": "PlaneController.planeGetter", "label": "PlaneController.planeGetter", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L19", "layer": 1, "in": 2, "out": 0}, {"id": "PlaneController.Awake", "label": "PlaneController.Awake", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L24", "layer": 1, "in": 1, "out": 0}, {"id": "PlaneController.Update", "label": "PlaneController.Update", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L29", "layer": 1, "in": 1, "out": 1}, {"id": "PlaneController.FixedUpdate", "label": "PlaneController.FixedUpdate", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L38", "layer": 1, "in": 1, "out": 2}, {"id": "PlaneController.move", "label": "PlaneController.move", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L46", "layer": 1, "in": 2, "out": 0}, {"id": "PlaneController.OnCollisionEnter", "label": "PlaneController.OnCollisionEnter", "file": "Assets/Assets/Scripts/Player/PlaneController.cs", "line": "L72", "layer": 1, "in": 1, "out": 1}, {"id": "ScoreController", "label": "ScoreController", "file": "Assets/Assets/Scripts/ScoreController.cs", "line": "L6", "layer": 2, "in": 0, "out": 7}, {"id": "ScoreController.InCave", "label": "ScoreController.InCave", "file": "Assets/Assets/Scripts/ScoreController.cs", "line": "L16", "layer": 2, "in": 1, "out": 0}, {"id": "ScoreController.Start", "label": "ScoreController.Start", "file": "Assets/Assets/Scripts/ScoreController.cs", "line": "L19", "layer": 2, "in": 1, "out": 0}, {"id": "ScoreController.Update", "label": "ScoreController.Update", "file": "Assets/Assets/Scripts/ScoreController.cs", "line": "L24", "layer": 2, "in": 1, "out": 2}, {"id": "ScoreController.FixedUpdate", "label": "ScoreController.FixedUpdate", "file": "Assets/Assets/Scripts/ScoreController.cs", "line": "L40", "layer": 2, "in": 1, "out": 2}, {"id": "ScoreController.scoreUpdate", "label": "ScoreController.scoreUpdate", "file": "Assets/Assets/Scripts/ScoreController.cs", "line": "L48", "layer": 2, "in": 2, "out": 1}], "edges": [{"s": "BuildingPool", "t": "BuildingPool.Awake", "r": "has member"}, {"s": "BuildingPool", "t": "BuildingPool.getBuilding", "r": "has member"}, {"s": "BuildingPool", "t": "BuildingPool.returnBuildingToPool", "r": "has member"}, {"s": "BuildingSpawner", "t": "BuildingPool", "r": "references"}, {"s": "BuildingSpawner", "t": "BuildingSpawner.CheckBuildingsBehindPlayer", "r": "has member"}, {"s": "BuildingSpawner", "t": "BuildingSpawner.SetGap", "r": "has member"}, {"s": "BuildingSpawner", "t": "BuildingSpawner.SpawnBuilding", "r": "has member"}, {"s": "BuildingSpawner", "t": "BuildingSpawner.Start", "r": "has member"}, {"s": "BuildingSpawner", "t": "BuildingSpawner.Update", "r": "has member"}, {"s": "BuildingSpawner.CheckBuildingsBehindPlayer", "t": "BuildingPool.returnBuildingToPool", "r": "calls"}, {"s": "BuildingSpawner.SpawnBuilding", "t": "BuildingPool.getBuilding", "r": "calls"}, {"s": "BuildingSpawner.Start", "t": "BuildingSpawner.SpawnBuilding", "r": "calls"}, {"s": "BuildingSpawner.Update", "t": "BuildingSpawner.CheckBuildingsBehindPlayer", "r": "calls"}, {"s": "BuildingSpawner.Update", "t": "BuildingSpawner.SpawnBuilding", "r": "calls"}, {"s": "CaveDirector", "t": "BuildingSpawner", "r": "references"}, {"s": "CaveDirector", "t": "CaveDirector.AddCrystal", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.AddObstacleRow", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.AddSpike", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.ApplyTheme", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Awake", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.BuildCave", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Decorate", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.InCave", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Instance", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.MoveFarCap", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.OnDestroy", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Pick", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.PickTunnel", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.PlacePiece", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.PlanCave", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.PlaneZ", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Release", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.ReleaseAll", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.ReleaseBehind", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.ScoreMultiplier", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Take", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.Update", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.UpdateAtmosphere", "r": "has member"}, {"s": "CaveDirector", "t": "CaveDirector.UpdateMessage", "r": "has member"}, {"s": "CaveDirector", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector", "t": "CaveTheme", "r": "references"}, {"s": "CaveDirector", "t": "PlaneController", "r": "references"}, {"s": "CaveDirector.AddCrystal", "t": "CaveDirector.Pick", "r": "calls"}, {"s": "CaveDirector.AddCrystal", "t": "CaveDirector.Take", "r": "calls"}, {"s": "CaveDirector.AddCrystal", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector.AddCrystal", "t": "CavePiece.FindWall", "r": "calls"}, {"s": "CaveDirector.AddObstacleRow", "t": "CaveDirector.AddSpike", "r": "calls"}, {"s": "CaveDirector.AddObstacleRow", "t": "CaveDirector.Pick", "r": "calls"}, {"s": "CaveDirector.AddObstacleRow", "t": "CaveDirector.Take", "r": "calls"}, {"s": "CaveDirector.AddObstacleRow", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector.AddObstacleRow", "t": "CavePiece.CenterAt", "r": "calls"}, {"s": "CaveDirector.AddSpike", "t": "CaveDirector.Pick", "r": "calls"}, {"s": "CaveDirector.AddSpike", "t": "CaveDirector.Take", "r": "calls"}, {"s": "CaveDirector.AddSpike", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector.AddSpike", "t": "CavePiece.FindWall", "r": "calls"}, {"s": "CaveDirector.Awake", "t": "CaveDirector.ApplyTheme", "r": "calls"}, {"s": "CaveDirector.Awake", "t": "CaveDirector.PlanCave", "r": "calls"}, {"s": "CaveDirector.BuildCave", "t": "CaveDirector.AddCrystal", "r": "calls"}, {"s": "CaveDirector.BuildCave", "t": "CaveDirector.Decorate", "r": "calls"}, {"s": "CaveDirector.BuildCave", "t": "CaveDirector.MoveFarCap", "r": "calls"}, {"s": "CaveDirector.BuildCave", "t": "CaveDirector.PickTunnel", "r": "calls"}, {"s": "CaveDirector.BuildCave", "t": "CaveDirector.PlacePiece", "r": "calls"}, {"s": "CaveDirector.Decorate", "t": "CaveDirector.AddCrystal", "r": "calls"}, {"s": "CaveDirector.Decorate", "t": "CaveDirector.AddObstacleRow", "r": "calls"}, {"s": "CaveDirector.Decorate", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector.PickTunnel", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector.PlacePiece", "t": "CaveDirector.Take", "r": "calls"}, {"s": "CaveDirector.PlacePiece", "t": "CavePiece", "r": "references"}, {"s": "CaveDirector.PlanCave", "t": "BuildingSpawner.SetGap", "r": "calls"}, {"s": "CaveDirector.ReleaseAll", "t": "CaveDirector.Release", "r": "calls"}, {"s": "CaveDirector.ReleaseBehind", "t": "CaveDirector.Release", "r": "calls"}, {"s": "CaveDirector.Update", "t": "CaveDirector.BuildCave", "r": "calls"}, {"s": "CaveDirector.Update", "t": "CaveDirector.PlanCave", "r": "calls"}, {"s": "CaveDirector.Update", "t": "CaveDirector.ReleaseAll", "r": "calls"}, {"s": "CaveDirector.Update", "t": "CaveDirector.ReleaseBehind", "r": "calls"}, {"s": "CaveDirector.Update", "t": "CaveDirector.UpdateAtmosphere", "r": "calls"}, {"s": "CaveDirector.Update", "t": "CaveDirector.UpdateMessage", "r": "calls"}, {"s": "CaveDirector.UpdateAtmosphere", "t": "PlaneController.SteerScale", "r": "reads"}, {"s": "CaveDirector.UpdateMessage", "t": "GameManager.IsGameOver", "r": "reads"}, {"s": "CavePiece", "t": "CavePiece.Awake", "r": "has member"}, {"s": "CavePiece", "t": "CavePiece.CenterAt", "r": "has member"}, {"s": "CavePiece", "t": "CavePiece.FindWall", "r": "has member"}, {"s": "CavePiece.FindWall", "t": "CavePiece.CenterAt", "r": "calls"}, {"s": "CoinPool", "t": "CoinPool.Awake", "r": "has member"}, {"s": "CoinPool", "t": "CoinPool.GetCoin", "r": "has member"}, {"s": "CoinPool", "t": "CoinPool.ReturnCoin", "r": "has member"}, {"s": "GameManager", "t": "GameManager.Awake", "r": "has member"}, {"s": "GameManager", "t": "GameManager.GameOver", "r": "has member"}, {"s": "GameManager", "t": "GameManager.GameOverAction", "r": "has member"}, {"s": "GameManager", "t": "GameManager.IsGameOver", "r": "has member"}, {"s": "GameManager", "t": "GameManager.RestartGame", "r": "has member"}, {"s": "GameManager", "t": "GameManager.TogglePause", "r": "has member"}, {"s": "GameManager", "t": "GameManager.Update", "r": "has member"}, {"s": "GameManager.TogglePause", "t": "GameManager.GameOverAction", "r": "calls"}, {"s": "GameManager.Update", "t": "GameManager.TogglePause", "r": "calls"}, {"s": "GroundManager", "t": "GroundManager.MoveGroundToFront", "r": "has member"}, {"s": "GroundManager", "t": "GroundManager.Update", "r": "has member"}, {"s": "GroundManager.Update", "t": "GroundManager.MoveGroundToFront", "r": "calls"}, {"s": "PlaneController", "t": "PlaneController.Awake", "r": "has member"}, {"s": "PlaneController", "t": "PlaneController.FixedUpdate", "r": "has member"}, {"s": "PlaneController", "t": "PlaneController.OnCollisionEnter", "r": "has member"}, {"s": "PlaneController", "t": "PlaneController.SteerScale", "r": "has member"}, {"s": "PlaneController", "t": "PlaneController.Update", "r": "has member"}, {"s": "PlaneController", "t": "PlaneController.move", "r": "has member"}, {"s": "PlaneController", "t": "PlaneController.planeGetter", "r": "has member"}, {"s": "PlaneController.FixedUpdate", "t": "GameManager.IsGameOver", "r": "reads"}, {"s": "PlaneController.FixedUpdate", "t": "PlaneController.move", "r": "calls"}, {"s": "PlaneController.OnCollisionEnter", "t": "GameManager.GameOver", "r": "calls"}, {"s": "PlaneController.Update", "t": "GameManager.IsGameOver", "r": "reads"}, {"s": "ScoreController", "t": "BuildingSpawner", "r": "references"}, {"s": "ScoreController", "t": "PlaneController", "r": "references"}, {"s": "ScoreController", "t": "ScoreController.FixedUpdate", "r": "has member"}, {"s": "ScoreController", "t": "ScoreController.InCave", "r": "has member"}, {"s": "ScoreController", "t": "ScoreController.Start", "r": "has member"}, {"s": "ScoreController", "t": "ScoreController.Update", "r": "has member"}, {"s": "ScoreController", "t": "ScoreController.scoreUpdate", "r": "has member"}, {"s": "ScoreController.FixedUpdate", "t": "GameManager.IsGameOver", "r": "reads"}, {"s": "ScoreController.FixedUpdate", "t": "ScoreController.scoreUpdate", "r": "calls"}, {"s": "ScoreController.Update", "t": "GameManager.IsGameOver", "r": "reads"}, {"s": "ScoreController.Update", "t": "PlaneController.planeGetter", "r": "reads"}, {"s": "ScoreController.scoreUpdate", "t": "CaveDirector.ScoreMultiplier", "r": "reads"}]}</script>
+<script id="curation" type="application/json">{"PlaneController": {"what": "Reads the arrow/WASD keys and flies the plane by setting its Rigidbody velocity directly. Forward speed is constant (80 in the City scene); sideways and vertical speed are 70.", "why": "Without it nothing moves: ground recycling, building spawning and scoring all follow this plane's position.", "gotcha": "The serialized 'ground' field is never read. Forward speed never increases, so the game does not get harder over time."}, "PlaneController.planeGetter": {"what": "Read-only access to the plane's Rigidbody.", "why": "ScoreController needs the plane's height. Without this it could not apply the height-50 scoring rule."}, "PlaneController.Awake": {"what": "Stores the Rigidbody that every physics step then uses.", "why": "If it fails, movement and scoring both throw null errors. RequireComponent on the class guarantees the Rigidbody exists."}, "PlaneController.Update": {"what": "Samples the Horizontal and Vertical axes each frame, and stops sampling after game over.", "why": "Keeps input reading per frame and movement in the physics step, so short key presses are not missed."}, "PlaneController.FixedUpdate": {"what": "Calls move() on every physics step until game over.", "why": "Its game-over check is what takes control away from the player after a crash.", "gotcha": "Velocity is not reset on game over, so the plane can keep drifting after a crash."}, "PlaneController.move": {"what": "Plays the Tilt Left or Tilt Right animation, then sets the velocity from the current input and the constant forward speed.", "why": "This is the whole flight feel. It also stops the plane climbing above 200, so nobody can fly over the cave mountain. A boost or speed ramp would be added here.", "gotcha": "Fetches the Animator with GetComponent on every physics step; caching it in Awake would be cheaper."}, "PlaneController.OnCollisionEnter": {"what": "Ends the game when the plane hits anything tagged Obstacle.", "why": "The only way to lose. Buildings, the ground and both side walls carry the Obstacle tag, so all of them are deadly.", "gotcha": "Matches on the tag. New hazards such as cave walls do nothing unless they have a collider and the Obstacle tag."}, "GameManager": {"what": "Scene singleton holding the game-over and paused state, plus the restart button and the two UI animators.", "why": "Every gameplay script asks it whether the game is over. If it is missing from the scene, they throw null errors every frame."}, "GameManager.Awake": {"what": "Registers the singleton and hides the restart button.", "why": "Runs before other scripts' Update, so GameManager.Instance is ready when they need it.", "gotcha": "A duplicate destroys itself but still runs the line that hides the restart button."}, "GameManager.IsGameOver": {"what": "Read-only flag that is true after the first deadly hit.", "why": "The shared stop signal for the plane and the score. New gameplay systems should check it too."}, "GameManager.Update": {"what": "Toggles pause when Space is pressed, unless the game is over.", "why": "The only pause control: the scene has no pause button wired to a click.", "gotcha": "Keyboard only, so pausing is not possible on a phone."}, "GameManager.GameOver": {"what": "Sets the game-over flag once, plays the blinking text and shows the restart button.", "why": "Without it a crash would have no effect. The early return stops several hits from triggering it repeatedly."}, "GameManager.TogglePause": {"what": "Flips the paused state. Pausing plays an animation and then freezes time; resuming restores time at once.", "why": "The older instant freeze was replaced (cc72154, 2026-07-11) because frozen time would also have frozen the pause animation.", "issue": "bug", "gotcha": "BUG: pressing Space twice within 0.25 s resumes the game, but the earlier coroutine still runs and freezes time. The game then looks unpaused but is stuck until Space is pressed twice more. Stopping the coroutine on resume fixes it."}, "GameManager.GameOverAction": {"what": "Waits 0.25 s for the pause animation to finish, then freezes time.", "why": "Lets the animation play before time stops.", "gotcha": "Misleading name: it belongs to pausing, not to game over. See the bug on TogglePause."}, "GameManager.RestartGame": {"what": "Restores normal time and reloads the current scene.", "why": "Called by the Restart button's OnClick in the City scene, so no code calls it. Without the time reset, a restart after a freeze would load a frozen game."}, "ScoreController": {"what": "Adds or removes one point per physics step and writes the total to the on-screen text.", "why": "The only reward in the game. Near misses, combos and coin points would be added here.", "gotcha": "Has a serialized BuildingSpawner reference that is never used."}, "ScoreController.Start": {"what": "Sets the score to zero.", "why": "Makes the starting value explicit; the scene reload on restart already resets it."}, "ScoreController.Update": {"what": "Checks whether the plane is above height 50 and records whether it may earn points.", "why": "Stops players from flying safely over the city: the tallest roofs reach exactly 50. The limit is ignored inside caves, which can climb higher.", "gotcha": "The 50 is typed into the code. Changing the spawner's maxHeight without changing this breaks the rule."}, "ScoreController.FixedUpdate": {"what": "Runs scoreUpdate on every physics step until game over.", "why": "Ties scoring to game time, so the score stops while the game is paused."}, "ScoreController.scoreUpdate": {"what": "Adds a point below height 50, or 3 inside a cave. Removes one above 50 in the city. Then refreshes the text.", "why": "The full scoring rule, about 50 points a second at Unity's default physics rate.", "gotcha": "Risk is not rewarded: skimming a building scores the same as empty air. The score can also go below zero."}, "GroundManager": {"what": "Endless-runner recycling: moves tiles that are behind the plane to the front of the line.", "why": "Without it the plane would run out of floor and walls.", "gotcha": "Used three times in the City scene: once for the ground and once for each side wall. The walls sit at about x = -578 and x = 542 and are deadly. SWITCHED OFF in the City scene: the game is now cave-only."}, "GroundManager.Update": {"what": "Checks each tile every frame and recycles any that is more than groundLength behind the plane.", "why": "Decides when a tile is no longer needed. groundLength is 1000 for the ground and 2000 for the walls."}, "GroundManager.MoveGroundToFront": {"what": "Finds the farthest tile and places the given tile groundLength beyond it.", "why": "Keeps the floor continuous without creating new objects. The same approach would suit recycled cave tunnel pieces.", "gotcha": "Assumes tiles are spaced by the same groundLength; pieces of different lengths would leave gaps or overlap."}, "Building": {"what": "An empty component attached to the Building prefab.", "why": "Nothing breaks if it is removed from both the prefab and the project.", "issue": "dead", "gotcha": "DEAD: contains no code and nothing refers to it. It could become the home for near-miss detection."}, "BuildingPool": {"what": "Creates all buildings once at startup (400 in the City scene) and hands them out for reuse.", "why": "Without pooling, constantly creating and destroying buildings would cause stutter.", "gotcha": "SWITCHED OFF in the City scene: the game is now cave-only."}, "BuildingPool.Awake": {"what": "Creates poolSize inactive buildings and queues them.", "why": "Runs in Awake so the pool is full before BuildingSpawner.Start asks for buildings."}, "BuildingPool.getBuilding": {"what": "Takes a building from the queue and activates it, or returns null when the pool is empty.", "why": "The spawner's only source of buildings.", "gotcha": "Returns null instead of growing. See the freeze risk on SpawnBuilding."}, "BuildingPool.returnBuildingToPool": {"what": "Deactivates a building and puts it back in the queue.", "why": "Without it the pool would run dry and spawning would stop."}, "BuildingSpawner": {"what": "Fills the space ahead of the plane with randomly placed and sized buildings, and recycles those left behind.", "why": "Creates all the obstacles. On 2026-07-11 (2e73b02) it replaced a much larger chunk-based city generator.", "gotcha": "Buildings spawn from x = -650 to 600, but the walls are at -578 and 542, so roughly 10% land outside the walls and are wasted. Buildings are centred at height 0 but the ground is at -50, so all but the tallest float above it. SWITCHED OFF in the City scene: the game is now cave-only."}, "BuildingSpawner.Start": {"what": "Places the first 350 buildings, beginning 20 units ahead of the plane.", "why": "Makes sure the city is already there when the game begins.", "gotcha": "There is no clear zone in front of the plane, so a building can appear almost directly ahead at the start."}, "BuildingSpawner.Update": {"what": "Spawns until the city reaches 500 units ahead, then recycles buildings behind the plane.", "why": "Keeps the city endless.", "gotcha": "Contains the loop that can hang if the pool runs out. See SpawnBuilding."}, "BuildingSpawner.SpawnBuilding": {"what": "Skips any cave gap, takes one building from the pool, gives it a random position, height (25 to 100) and width, then moves the spawn point forward 3 to 5 units.", "why": "Sets the city's density and shape. Difficulty scaling would be added here.", "gotcha": "Moves the spawn point before checking the pool. The old order could freeze the game if the pool ran empty."}, "BuildingSpawner.CheckBuildingsBehindPlayer": {"what": "Returns every building more than 50 units behind the plane to the pool.", "why": "Supplies the pool with buildings to reuse. It loops backwards so that removing items is safe."}, "CoinPool": {"what": "A pool of 50 coins, built the same way as BuildingPool.", "why": "Groundwork for the coins listed under Upcoming Features in the README. Nothing breaks without it today.", "issue": "dead", "gotcha": "DEAD so far: it creates 50 hidden coins at startup, but no script ever takes one, so coins never appear. SWITCHED OFF in the City scene: the game is now cave-only."}, "CoinPool.Awake": {"what": "Creates poolSize inactive coins and queues them.", "why": "Prepares coins for a coin spawner that does not exist yet."}, "CoinPool.GetCoin": {"what": "Takes a coin from the queue and activates it, or returns null when empty.", "why": "The entry point a future coin spawner would use.", "issue": "dead", "gotcha": "DEAD so far: no script calls it."}, "CoinPool.ReturnCoin": {"what": "Deactivates a coin and puts it back in the queue.", "why": "Would be used when a coin is collected or passed.", "issue": "dead", "gotcha": "DEAD so far: no script calls it."}, "PlaneController.SteerScale": {"what": "Multiplier on sideways and vertical speed, normally 1.", "why": "CaveDirector lowers it to 0.5 inside caves. At full steering a tunnel can be crossed in under a second, which is too twitchy."}, "BuildingSpawner.SetGap": {"what": "Sets a stretch of the course where no buildings are placed.", "why": "CaveDirector calls it so buildings never appear in front of or inside a cave."}, "CaveDirector": {"what": "Builds the cave from random pieces, decorates it, changes the lighting and recycles what the plane has passed.", "why": "This is now the whole level. In endless mode the tunnel never ends and is always built 900 units ahead.", "gotcha": "Untick Endless to alternate caves with the city, and switch the city objects back on."}, "CaveDirector.InCave": {"what": "True while the plane is between the cave mouth and the exit.", "why": "Scoring depends on it. Use it for any future cave-only feature."}, "CaveDirector.ScoreMultiplier": {"what": "Score bonus inside a cave, currently 1.", "why": "Only useful when caves alternate with the city, as a reward for the harder zone."}, "CaveDirector.Awake": {"what": "Registers itself, remembers the normal lighting, applies the theme and plans the first cave.", "why": "Must run before BuildingSpawner.Start, so the first buildings already leave room for the cave."}, "CaveDirector.OnDestroy": {"what": "Puts the sky lighting back to normal.", "why": "Without it, restarting from inside a cave could start the next game too dark."}, "CaveDirector.PlanCave": {"what": "Works out where the cave starts and ends. In endless mode the end is set out of reach.", "why": "Building, lighting and scoring all use these two positions."}, "CaveDirector.ApplyTheme": {"what": "Copies the theme's colours to the cave materials and shader.", "why": "The single place where a cave's look is set, so a new style needs only a new theme asset."}, "CaveDirector.Update": {"what": "Starts building the cave, updates lighting and messages, and recycles what is behind the plane.", "why": "Drives the whole level."}, "CaveDirector.UpdateAtmosphere": {"what": "Fades the light and steering near the mouth and exit, moves the headlight with the plane, and sends the next 12 crystal glows to the shader.", "why": "Fakes all cave lighting without real-time lights, which would be slow on phones.", "gotcha": "Glows must stay sorted by distance. BuildCave adds them in order."}, "CaveDirector.UpdateMessage": {"what": "Shows CAVE AHEAD, with arrows when the plane is off to one side, and the cave's name on entry.", "why": "Players need warning: the mountain fills the whole course, so missing the mouth means crashing."}, "CaveDirector.BuildCave": {"what": "Places the entrance, then tunnels one per frame. In endless mode it keeps going, waiting whenever the tunnel is far enough ahead.", "why": "Spreading the work over frames avoids a stutter."}, "CaveDirector.PickTunnel": {"what": "Picks a random tunnel that differs from the last one and keeps the cave above ground and inside the city walls.", "why": "Without the limits, repeated bends or dives could push the cave through a wall or the ground."}, "CaveDirector.PlacePiece": {"what": "Puts a tunnel piece at the current end of the cave and moves that end forward.", "why": "This is what makes the pieces line up. It syncs physics at once so obstacles can be placed on the walls."}, "CaveDirector.Decorate": {"what": "Adds up to three rows of obstacles to a tunnel, with crystals on both walls before each.", "why": "The difficulty control: the chance of each row rises by 10% every 12 tunnels, until every row has obstacles."}, "CaveDirector.AddObstacleRow": {"what": "Places one of five patterns: ceiling spikes, floor spikes, one of each, a pillar, or a pair of ceiling spikes with a boulder.", "why": "Each pattern leaves an open way through. Add new cave hazards here.", "gotcha": "Any new pattern must leave a gap reachable at half steering speed."}, "CaveDirector.AddSpike": {"what": "Finds the tunnel wall in a direction and fixes a spike or boulder to it, leaning towards vertical.", "why": "Lets props fit any tunnel shape without placing them by hand."}, "CaveDirector.AddCrystal": {"what": "Fixes a crystal cluster to the wall and records its glow.", "why": "Crystals light the cave and mark its edges.", "gotcha": "Crystals have no collider, so the plane passes through them."}, "CaveDirector.Pick": {"what": "Returns a random prefab from a set.", "why": "Gives obstacles and crystals their variety."}, "CaveDirector.Take": {"what": "Reuses a spare object or creates one, then positions and shows it.", "why": "Avoids creating and destroying a whole cave each time."}, "CaveDirector.ReleaseAll": {"what": "Recycles a whole finished cave at once.", "why": "Used only when caves alternate with the city."}, "CavePiece": {"what": "Data for one tunnel section: its length, how far its end is offset, and whether it allows obstacles.", "why": "Lets any piece follow any other, since every opening is the same size and faces forward.", "gotcha": "Length and offset must match the shapes in BlenderSource/build_cave.py."}, "CavePiece.Awake": {"what": "Stores the wall collider.", "why": "FindWall needs it to place props."}, "CavePiece.CenterAt": {"what": "Returns the middle of the tunnel at a given point along it.", "why": "Follows the same curve as the Blender model, so props are aimed from the true centre in bends."}, "CavePiece.FindWall": {"what": "Finds the wall in a given direction from the tunnel centre.", "why": "Every spike, boulder and crystal is placed with it."}, "CaveTheme": {"what": "Asset holding one cave style's name, colours, fog and headlight range.", "why": "The planned dark, jewel, starry, water and volcanic caves can reuse the same tunnels with a new theme asset.", "gotcha": "Only colours change today. Theme-specific props and hazards are not supported yet."}, "CaveDirector.Instance": {"what": "Shared access to the cave director in the scene.", "why": "ScoreController uses it to ask whether the plane is in a cave. It is empty in a scene without caves, so check for that first."}, "CaveDirector.PlaneZ": {"what": "How far forward the plane is.", "why": "Every cave decision, from when to build to when to recycle, depends on this distance."}, "ScoreController.InCave": {"what": "Asks CaveDirector whether the plane is in a cave, and answers no if there is no director.", "why": "Lets scoring still work in a scene that has no caves."}, "CaveDirector.MoveFarCap": {"what": "Moves a rock-coloured panel to the unfinished end of the tunnel.", "why": "Without it, bright sky would show through the far end."}, "CaveDirector.ReleaseBehind": {"what": "Recycles every piece, obstacle and crystal the plane has passed.", "why": "Keeps memory steady in an endless run."}, "CaveDirector.Release": {"what": "Hides one object and stores it for reuse.", "why": "Shared by both ways of clearing the cave."}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const CUR = JSON.parse(document.getElementById('curation').textContent);
+const LAYER_PALETTE = ['--l0','--l1','--l2','--l3','--l4','--l5','--l6','--l7'];
+const LAYERS = ([{"id": 1, "name": "Player", "sub": "Input, flight and crashes"}, {"id": 2, "name": "Game rules", "sub": "Game over, pause, restart and score"}, {"id": 3, "name": "World", "sub": "Endless city, ground and walls"}, {"id": 4, "name": "Object pools", "sub": "Reused buildings and coins"}, {"id": 5, "name": "Cave", "sub": "Cave zones between stretches of city"}]).map((l, i) => ({ ...l, c: LAYER_PALETTE[i % LAYER_PALETTE.length] }));
+const byId = Object.fromEntries(DATA.nodes.map(n=>[n.id,n]));
+const layerColor = id => `var(${(LAYERS.find(l=>l.id===id)||LAYERS[0]).c})`;
+const esc = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const GENERIC = new Set(['index.js','index.ios.js','index.android.js','styles.js','package.json','actions.js','reducer.js']);
+const displayLabel = n => {
+  if(!GENERIC.has(n.label)) return n.label;
+  const parts = n.file.split('/');
+  const parent = parts.length>=2 ? parts[parts.length-2] : '';
+  return parent ? `${parent}/${n.label}` : n.label;
+};
+const nodeEls = {};
+const outMap = {}, inMap = {};
+DATA.edges.forEach(e=>{ (outMap[e.s]=outMap[e.s]||[]).push(e); (inMap[e.t]=inMap[e.t]||[]).push(e); });
+
+const lanesEl = document.getElementById('lanes');
+LAYERS.forEach(L=>{
+  const ns = DATA.nodes.filter(n=>n.layer===L.id).sort((a,b)=>b.out-a.out);
+  if(!ns.length) return;
+  const lane = document.createElement('div');
+  lane.className='lane'; lane.dataset.layer=L.id; lane.style.setProperty('--lc',`var(${L.c})`);
+  lane.innerHTML = `<div class="lane-h">${L.id} · ${L.name}</div><div class="lane-sub">${L.sub}</div>`;
+  const wrap = document.createElement('div'); wrap.className='nodes';
+  ns.forEach(n=>{
+    const el = document.createElement('div');
+    const isCur = !!(CUR[n.id] && CUR[n.id].what);
+    el.className='node'+(isCur?' curated':'')+((CUR[n.id]||{}).issue?' problem':''); el.style.setProperty('--lc',`var(${L.c})`); el.dataset.id=n.id;
+    el.innerHTML=`<span class="dot" title="${isCur?'described':'not described'}"></span><div class="lbl">${esc(displayLabel(n))}</div><div class="deg">in ${n.in} · out ${n.out}</div>`;
+    el.onclick=(ev)=>{ev.stopPropagation();select(n.id);};
+    wrap.appendChild(el); nodeEls[n.id]=el;
+  });
+  lane.appendChild(wrap); lanesEl.appendChild(lane);
+});
+
+const svg = document.getElementById('edges');
+const SVGNS='http://www.w3.org/2000/svg';
+function drawEdges(){
+  svg.innerHTML='';
+  const main = document.querySelector('main');
+  const ox = main.scrollLeft, oy = main.scrollTop;
+  const base = main.getBoundingClientRect();
+  const box = el => { const r=el.getBoundingClientRect(); return {x:r.left-base.left+ox+r.width/2, top:r.top-base.top+oy, bot:r.top-base.top+oy+r.height}; };
+  DATA.edges.forEach(e=>{
+    const a=nodeEls[e.s], b=nodeEls[e.t]; if(!a||!b) return;
+    const p1=box(a), p2=box(b);
+    let y1, y2;
+    if(p2.top >= p1.bot){ y1=p1.bot; y2=p2.top; }
+    else if(p1.top >= p2.bot){ y1=p1.top; y2=p2.bot; }
+    else { y1=p1.bot; y2=p2.bot; }
+    const dy=Math.abs(y2-y1);
+    const c=Math.min(Math.max(dy*0.4,24),110);
+    const cy1 = y1<=y2 ? y1+c : y1-c;
+    const cy2 = y2>=y1 ? y2-c : y2+c;
+    const path=document.createElementNS(SVGNS,'path');
+    path.setAttribute('d',`M ${p1.x} ${y1} C ${p1.x} ${cy1}, ${p2.x} ${cy2}, ${p2.x} ${y2}`);
+    path.dataset.s=e.s; path.dataset.t=e.t;
+    if(!activeRels.has(e.r)||!activeLayers.has(byId[e.s].layer)||!activeLayers.has(byId[e.t].layer)) path.style.display='none';
+    svg.appendChild(path);
+  });
+  if(curSel) paintPaths(curSel);
+}
+window.addEventListener('load',drawEdges);
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(drawEdges,150);});
+document.querySelector('main').addEventListener('scroll',()=>{clearTimeout(window._st);window._st=setTimeout(drawEdges,50);});
+
+let curSel=null;
+function paintPaths(id){
+  const hc=layerColor(byId[id].layer);
+  document.documentElement.style.setProperty('--hc',hc);
+  svg.querySelectorAll('path').forEach(p=>{
+    p.classList.remove('hi-out','hi-in','dim');
+    if(p.dataset.s===id) p.classList.add('hi-out');
+    else if(p.dataset.t===id) p.classList.add('hi-in');
+    else p.classList.add('dim');
+  });
+}
+function emptyPanelHTML(){
+  const top = [...DATA.nodes].sort((a,b)=>b.out-a.out).slice(0,3)
+    .map(n=>`<b>${esc(displayLabel(n))}</b> (out ${n.out})`).join(', ');
+  const hint = top ? `<br><br>Start with the most connected: ${top}.` : '';
+  return `<div class="p-empty">Select a node to see its role and highlight its connections.${hint}</div>`;
+}
+function clearSel(){
+  curSel=null;
+  Object.values(nodeEls).forEach(el=>el.classList.remove('sel','neigh-out','neigh-in','faded'));
+  svg.querySelectorAll('path').forEach(p=>p.classList.remove('hi-out','hi-in','dim'));
+  document.getElementById('panel').innerHTML=emptyPanelHTML();
+}
+document.querySelector('main').addEventListener('click',clearSel);
+
+function select(id){
+  curSel=id;
+  const n=byId[id], hc=layerColor(n.layer);
+  const outs=outMap[id]||[], ins=inMap[id]||[];
+  const neighOut=new Set(outs.map(e=>e.t)), neighIn=new Set(ins.map(e=>e.s));
+  Object.entries(nodeEls).forEach(([nid,el])=>{
+    el.classList.remove('sel','neigh-out','neigh-in','faded');
+    el.style.setProperty('--hc',hc);
+    if(nid===id) el.classList.add('sel');
+    else if(neighOut.has(nid)) el.classList.add('neigh-out');
+    else if(neighIn.has(nid)) el.classList.add('neigh-in');
+    else el.classList.add('faded');
+  });
+  paintPaths(id);
+  renderPanel(n,outs,ins);
+}
+
+function renderPanel(n,outs,ins){
+  const cur=CUR[n.id]||{};
+  const L=LAYERS.find(l=>l.id===n.layer)||LAYERS[0];
+  let h=`<span class="clr" onclick="clearSel()">✕ clear</span><span class="badge" style="--lc:var(${L.c})">${L.id} · ${L.name}</span>`;
+  h+=`<div class="p-file" style="margin-top:10px">${esc(n.file)} · ${n.line}</div>`;
+  h+=`<div class="p-deg"><span><b>${n.in}</b> used by</span><span><b>${n.out}</b> uses</span></div>`;
+  if(cur.what){ h+=`<div class="p-lbl">What it does</div><div class="p-val">${esc(cur.what)}</div>`; }
+  if(cur.why){ h+=`<div class="p-lbl">Why it matters</div><div class="p-val">${esc(cur.why)}</div>`; }
+  if(cur.gotcha){ h+=`<div class="warn">${esc(cur.gotcha)}</div>`; }
+  if(!cur.what){ h+=`<div class="warn">Not described yet.</div>`; }
+  if(outs.length){ h+=`<div class="p-lbl">Uses (${outs.length})</div>`+outs.map(e=>{const o=byId[e.t];return o?`<div class="rel" onclick="select('${o.id}')"><span class="arrow">→</span> ${esc(displayLabel(o))}<span class="rt">${e.r}</span></div>`:'';}).join(''); }
+  if(ins.length){ h+=`<div class="p-lbl">Used by (${ins.length})</div>`+ins.map(e=>{const o=byId[e.s];return o?`<div class="rel" onclick="select('${o.id}')"><span class="arrow">←</span> ${esc(displayLabel(o))}<span class="rt">${e.r}</span></div>`:'';}).join(''); }
+  document.getElementById('panel').innerHTML=h;
+}
+
+const isCurated = n => !!(CUR[n.id] && CUR[n.id].what);
+const totalCurated = DATA.nodes.filter(isCurated).length;
+const searchEl = document.getElementById('search');
+const resultsEl = document.getElementById('results');
+const countEl = document.getElementById('searchcount');
+const onlyUncEl = document.getElementById('onlyuncurated');
+
+function updateCount(){
+  countEl.textContent = `${totalCurated}/${DATA.nodes.length} described`;
+}
+function jumpTo(id){
+  const el = nodeEls[id]; if(!el) return;
+  Object.values(nodeEls).forEach(e=>e.classList.remove('hit'));
+  el.classList.add('hit');
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  select(id);
+}
+function runSearch(){
+  const q = searchEl.value.trim().toLowerCase();
+  const onlyUnc = onlyUncEl.checked;
+  resultsEl.innerHTML='';
+  if(!q && !onlyUnc){ return; }
+  let matches = DATA.nodes.filter(n=>{
+    const hit = !q || n.label.toLowerCase().includes(q) || n.file.toLowerCase().includes(q);
+    const unc = !onlyUnc || !!(CUR[n.id]&&CUR[n.id].issue);
+    return hit && unc;
+  }).sort((a,b)=>b.out-a.out).slice(0,40);
+  matches.forEach(n=>{
+    const chip=document.createElement('div'); chip.className='rchip';
+    chip.innerHTML=`<span class="rlayer" style="background:${layerColor(n.layer)}"></span>${esc(displayLabel(n))}<span class="dot" style="position:static;width:6px;height:6px;background:${isCurated(n)?'#20c997':'#3a4152'}"></span><span class="rfile">${esc(n.file.replace(/^(core|components)\//,''))}</span>`;
+    chip.onclick=()=>jumpTo(n.id);
+    resultsEl.appendChild(chip);
+  });
+  if(!matches.length){ resultsEl.innerHTML='<div class="rfile" style="padding:4px">No results</div>'; }
+}
+searchEl.addEventListener('input', runSearch);
+onlyUncEl.addEventListener('change', runSearch);
+updateCount();
+
+const activeLayers = new Set(LAYERS.map(l=>l.id));
+const REL_TYPES = [...new Set(DATA.edges.map(e=>e.r))];
+const activeRels = new Set(REL_TYPES);
+
+function buildFilterChips(){
+  const lc = document.getElementById('layerchips');
+  LAYERS.forEach(L=>{
+    if(!DATA.nodes.some(n=>n.layer===L.id)) return;
+    const c=document.createElement('span'); c.className='fchip on'; c.style.setProperty('--fc',`var(${L.c})`);
+    c.innerHTML=`<span class="fdot"></span>${L.id}·${L.name}`;
+    c.onclick=()=>{ c.classList.toggle('on'); c.classList.contains('on')?activeLayers.add(L.id):activeLayers.delete(L.id); applyFilters(); };
+    lc.appendChild(c);
+  });
+  const rc = document.getElementById('relchips');
+  REL_TYPES.forEach(r=>{
+    const c=document.createElement('span'); c.className='fchip on'; c.style.setProperty('--fc','var(--l1)');
+    c.textContent=r;
+    c.onclick=()=>{ c.classList.toggle('on'); c.classList.contains('on')?activeRels.add(r):activeRels.delete(r); applyFilters(); };
+    rc.appendChild(c);
+  });
+}
+function applyFilters(){
+  Object.entries(nodeEls).forEach(([id,el])=>{
+    el.classList.toggle('hidden', !activeLayers.has(byId[id].layer));
+  });
+  document.querySelectorAll('.lane').forEach(lane=>{
+    const lid = Number(lane.dataset.layer);
+    lane.classList.toggle('hidden', !activeLayers.has(lid));
+  });
+  drawEdges();
+}
+document.getElementById('resetfilters').onclick=()=>{
+  LAYERS.forEach(l=>activeLayers.add(l.id)); REL_TYPES.forEach(r=>activeRels.add(r));
+  document.querySelectorAll('#layerchips .fchip, #relchips .fchip').forEach(c=>c.classList.add('on'));
+  applyFilters();
+};
+buildFilterChips();
+document.getElementById('panel').innerHTML = emptyPanelHTML();
+</script>
+</body>
+</html>

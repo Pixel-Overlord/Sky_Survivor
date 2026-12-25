@@ -13,6 +13,8 @@ public class ScoreController : MonoBehaviour
 
     private int score = 0;
 
+    private static bool InCave => CaveDirector.Instance != null && CaveDirector.Instance.InCave;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -24,7 +26,8 @@ public class ScoreController : MonoBehaviour
         if (GameManager.Instance.IsGameOver)
             return;
 
-        if (planeController.planeGetter.position.y > 50f)
+        // The height limit belongs to the city; caves can climb above it.
+        if (!InCave && planeController.planeGetter.position.y > 50f)
         {
             canPlay = false;
         }
@@ -46,7 +49,7 @@ public class ScoreController : MonoBehaviour
     {
         if (canPlay)
         {
-            score += 1;
+            score += InCave ? CaveDirector.Instance.ScoreMultiplier : 1;
         }
         else
         {

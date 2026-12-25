@@ -7,7 +7,12 @@ public class PlaneController : MonoBehaviour
     [SerializeField] private float forwardSpeed = 20f;
     [SerializeField] private float movementSpeed = 10f;
 
+    [SerializeField] private float maxAltitude = 200f;
+
     [SerializeField] private Transform ground;
+
+    /// <summary>Scales sideways and vertical speed. Caves lower it so tight spaces stay controllable.</summary>
+    public float SteerScale { get; set; } = 1f;
 
     private Rigidbody rb;
 
@@ -50,11 +55,15 @@ public class PlaneController : MonoBehaviour
         }
 
         Vector3 movement = new Vector3(
-        horizontalInput * movementSpeed,
-        verticalInput * movementSpeed,
+        horizontalInput * movementSpeed * SteerScale,
+        verticalInput * movementSpeed * SteerScale,
         forwardSpeed);
 
-        rb.velocity = movement;
+        // Stops the plane from climbing over the cave's mountain.
+        if (rb.position.y > maxAltitude && movement.y > 0f)
+            movement.y = 0f;
+
+        rb.linearVelocity = movement;
     }   
 
     /*

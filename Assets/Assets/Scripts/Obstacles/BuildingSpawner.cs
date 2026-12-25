@@ -21,6 +21,15 @@ public class BuildingSpawner : MonoBehaviour
     private readonly List<GameObject> activeBuildings = new();
 
     private float nextSpawnZ;
+    private float gapStart = float.MaxValue;
+    private float gapEnd = float.MaxValue;
+
+    /// <summary>Keeps a stretch of the course free of buildings, for example where a cave stands.</summary>
+    public void SetGap(float start, float end)
+    {
+        gapStart = start;
+        gapEnd = end;
+    }
 
     private void Start()
     {
@@ -47,6 +56,13 @@ public class BuildingSpawner : MonoBehaviour
      */
     private void SpawnBuilding()
     {
+        if (nextSpawnZ >= gapStart && nextSpawnZ < gapEnd)
+            nextSpawnZ = gapEnd;
+
+        float spawnZ = nextSpawnZ;
+        // Move on before the pool check: otherwise an empty pool would loop forever in Update.
+        nextSpawnZ += Random.Range(3f, 5f);
+
         GameObject building = buildingPool.getBuilding();
 
         if (building == null)
@@ -57,7 +73,7 @@ public class BuildingSpawner : MonoBehaviour
         building.transform.position = new Vector3(
             Random.Range(minX, maxX),
             0f,
-            nextSpawnZ);
+            spawnZ);
 
         building.transform.localScale = new Vector3(
             Random.Range(8f, 12f),
@@ -65,8 +81,6 @@ public class BuildingSpawner : MonoBehaviour
             Random.Range(8f, 12f));
 
         activeBuildings.Add(building);
-
-        nextSpawnZ += Random.Range(3f, 5f);
     }
 
     private void CheckBuildingsBehindPlayer()

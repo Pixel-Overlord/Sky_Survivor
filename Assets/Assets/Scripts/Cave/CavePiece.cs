@@ -1,0 +1,33 @@
+using UnityEngine;
+
+/// <summary>One tunnel section. Every opening is identical and faces forward, so any piece can follow any other.</summary>
+public class CavePiece : MonoBehaviour
+{
+    public float length = 160f;
+    [Tooltip("Where the far opening sits relative to the near one.")]
+    public Vector2 endOffset;
+    [Tooltip("Allows spikes and pillars in this piece.")]
+    public bool allowObstacles = true;
+
+    private MeshCollider wall;
+
+    private void Awake()
+    {
+        wall = GetComponent<MeshCollider>();
+    }
+
+    /// <summary>Centre of the tunnel at t = 0 (near end) to 1 (far end). Matches the curve used in Blender.</summary>
+    public Vector3 CenterAt(float t)
+    {
+        float s = Mathf.SmoothStep(0f, 1f, t);
+        return transform.position + new Vector3(endOffset.x * s, endOffset.y * s, t * length);
+    }
+
+    /// <summary>Finds the wall from the tunnel centre. Angle 0 is right, 90 is the ceiling, 270 is the floor.</summary>
+    public bool FindWall(float t, float angle, out RaycastHit hit)
+    {
+        float rad = angle * Mathf.Deg2Rad;
+        Ray ray = new Ray(CenterAt(t), new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0f));
+        return wall.Raycast(ray, out hit, 200f);
+    }
+}
