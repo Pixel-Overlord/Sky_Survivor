@@ -24,6 +24,8 @@ Shader "SkySurvivor/CaveRock"
             float4 _CaveGlows[GLOWS];     // xyz position, w range (0 = unused)
             half4 _CaveGlowColor, _CaveAmbient, _CaveFogColor, _CaveExitColor, _CaveHazeColor;
             float4 _CaveHeadlight;          // xyz position, w range
+            float4 _CaveBeacon;             // xyz position, w range
+            half4 _CaveBeaconColor;
             float4 _CaveBounds;             // x entry z, y exit z, z fog distance, w haze distance
 
             struct v2f
@@ -70,6 +72,11 @@ Shader "SkySurvivor/CaveRock"
                     half ga = saturate(1 - gd / max(_CaveGlows[k].w, 0.01));
                     light += _CaveGlowColor.rgb * (ga * ga * (0.35 + 0.65 * saturate(dot(n, g / max(gd, 0.01)))));
                 }
+
+                float3 b = _CaveBeacon.xyz - i.world;
+                float bd = length(b);
+                half ba = saturate(1 - bd / max(_CaveBeacon.w, 0.01));
+                light += _CaveBeaconColor.rgb * (ba * ba * (0.3 + 0.7 * saturate(dot(n, b / max(bd, 0.01)))));
 
                 half3 c = _Color.rgb * (i.color.rgb * i.color.rgb) * light;
 

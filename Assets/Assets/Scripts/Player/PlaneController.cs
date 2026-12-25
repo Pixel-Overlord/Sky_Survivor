@@ -45,6 +45,7 @@ public class PlaneController : MonoBehaviour
     private float verticalInput;
     private float horizontalInput;
     private float currentForwardSpeed;
+    private Vector3? autopilotTarget;
     private float dodgeEndTime;
     private float nextDodgeTime;
 
@@ -56,7 +57,7 @@ public class PlaneController : MonoBehaviour
 
     private void Update()
     {
-        if (GameManager.Instance.IsGameOver)
+        if (GameManager.Instance.IsGameOver || autopilotTarget.HasValue || !GameManager.Instance.HasStarted)
         {
             IsBoosting = false;
             DodgeDirection = 0;
@@ -104,10 +105,30 @@ public class PlaneController : MonoBehaviour
         return true;
     }
 
+    /// <summary>Takes over the controls and glides to a point, slowing to a hover. Used for the end of a chapter.</summary>
+    public void FlyTo(Vector3 target)
+    {
+        autopilotTarget = target;
+    }
+
     private void FixedUpdate()
     {
         if (GameManager.Instance.IsGameOver)
             return;
+
+        // Hover in place behind the title screen.
+        if (!GameManager.Instance.HasStarted)
+        {
+            rb.linearVelocity = Vector3.zero;
+            return;
+        }
+
+        if (autopilotTarget.HasValue)
+        {
+            Vector3 glide = (autopilotTarget.Value - rb.position) * 1.1f;
+            rb.linearVelocity = Vector3.ClampMagnitude(glide, Mathf.Max(forwardSpeed, currentForwardSpeed));
+            return;
+        }
 
         if (DodgeDirection != 0 && Time.time >= dodgeEndTime)
             DodgeDirection = 0;

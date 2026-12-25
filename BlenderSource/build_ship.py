@@ -304,6 +304,7 @@ def main():
         log.append(f"{m} width {max(xs) - min(xs):.2f}"); shot(m + ".png", 0, 25, 9, (0, 0, -.35 if m != "boost" else -.5), 70, 720, 360)
     pose(root, fl, "cruise"); log.append(f"tris {tris}"); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "Ship.blend")); export()
 
-try: main(); log.append("DONE")
-except Exception: log.append(traceback.format_exc())
-open(os.path.join(OUT, "log.txt"), "w").write("\n".join(log))
+if __name__ == "__main__":
+    try: main(); log.append("DONE")
+    except Exception: log.append(traceback.format_exc())
+    open(os.path.join(OUT, "log.txt"), "w").write("\n".join(log))

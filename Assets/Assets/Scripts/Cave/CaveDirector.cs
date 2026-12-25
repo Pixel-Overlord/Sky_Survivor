@@ -5,10 +5,13 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Builds caves from random tunnel pieces, fills them with obstacles and crystals, and blends lighting and
-/// steering while the plane is inside. Either one endless cave, or cave runs between stretches of city.
+/// steering while the plane is inside. A chapter ends at a beacon, endless never ends, and WithCity
+/// alternates cave runs with stretches of city.
 /// </summary>
 public class CaveDirector : MonoBehaviour
 {
+    public enum CaveMode { Chapter, Endless, WithCity }
+
     private const int GlowCount = 12;
 
     public static CaveDirector Instance { get; private set; }
@@ -34,9 +37,12 @@ public class CaveDirector : MonoBehaviour
     [SerializeField] private GameObject[] crystals;
 
     [Header("Pacing")]
-    [Tooltip("On: one cave that never ends. Off: caves alternate with the city, which must then be enabled.")]
-    [SerializeField] private bool endless = true;
-    [Tooltip("Endless only: how far ahead of the plane the tunnel is built. Keep it beyond the theme's fog.")]
+    [Tooltip("Chapter: ends at the beacon. Endless: never ends. WithCity: alternates with the city, which must then be enabled.")]
+    [SerializeField] private CaveMode mode = CaveMode.Chapter;
+    [Tooltip("Chapter only: number of tunnels before the beacon. Each one takes 2 seconds at normal speed.")]
+    [SerializeField] private int chapterTunnels = 34;
+    [SerializeField] private GameObject beaconPrefab;
+    [Tooltip("Chapter and Endless: how far ahead of the plane the tunnel is built. Keep it beyond the theme's fog.")]
     [SerializeField] private float tunnelAhead = 900f;
     [SerializeField] private float firstCaveDistance = 270f;
     [SerializeField] private float cityLength = 2600f;
@@ -59,6 +65,22 @@ public class CaveDirector : MonoBehaviour
     private bool built;
     private Vector3 mouth;
     private Transform farCap;
+
+    // Clear tunnels around the beacon, so the ending plays without obstacles.
+    private const int FinaleTunnels = 3;
+
+    /// <summary>The tunnel is built ahead of the plane bit by bit, instead of all at once.</summary>
+    private bool Streaming => mode != CaveMode.WithCity;
+
+    /// <summary>The co-pilot's beacon, once the end of the chapter has been built.</summary>
+    public Transform Beacon { get; private set; }
+
+    /// <summary>How far through the chapter the plane is, from 0 at the cave mouth to 1 at the beacon.</summary>
+    public float Progress => mode == CaveMode.Chapter ? Mathf.InverseLerp(startZ, BeaconZ, PlaneZ) : 0f;
+    public float DistanceToBeacon => BeaconZ - PlaneZ;
+    public bool IsChapter => mode == CaveMode.Chapter;
+
+    private float BeaconZ => startZ + entrance.length + (chapterTunnels + FinaleTunnels - 1) * tunnels[0].length;
     private float sunIntensity;
     private float skyIntensity;
 
@@ -86,9 +108,9 @@ public class CaveDirector : MonoBehaviour
     private void PlanCave(float z)
     {
         startZ = z;
-        endZ = endless ? 1000000f : startZ + entrance.length + tunnelCount * tunnels[0].length + exit.length;
+        endZ = Streaming ? 1000000f : startZ + entrance.length + tunnelCount * tunnels[0].length + exit.length;
         built = false;
-        if (!endless)
+        if (!Streaming)
             city.SetGap(startZ - clearApproach, endZ + 120f);
         Shader.SetGlobalVector("_CaveBounds", new Vector4(startZ, endZ, theme.fogDistance, 1350f));
     }
@@ -120,7 +142,7 @@ public class CaveDirector : MonoBehaviour
         UpdateAtmosphere(z);
         UpdateMessage(z);
 
-        if (endless)
+        if (Streaming)
         {
             ReleaseBehind(z - 40f);
             return;
@@ -160,7 +182,7 @@ public class CaveDirector : MonoBehaviour
     {
         string text = "";
 
-        if (!GameManager.Instance.IsGameOver && built)
+        if (GameManager.Instance.HasStarted && !GameManager.Instance.IsGameOver && built)
         {
             float ahead = startZ - z;
             if (ahead > 0f && ahead < 1100f)
@@ -193,24 +215,59 @@ public class CaveDirector : MonoBehaviour
         yield return null;
 
         CavePiece previous = null;
-        for (int i = 0; endless || i < tunnelCount; i++)
+        int count = mode == CaveMode.Endless ? int.MaxValue : mode == CaveMode.Chapter ? chapterTunnels : tunnelCount;
+        for (int i = 0; i < count; i++)
         {
-            while (endless && at.z > PlaneZ + tunnelAhead)
+            while (Streaming && at.z > PlaneZ + tunnelAhead)
                 yield return null;
 
             CavePiece prefab = PickTunnel(at, previous, i == 0);
             previous = prefab;
             piece = PlacePiece(prefab, ref at);
             // The first and last tunnels stay clear so entering and leaving feel fair.
-            Decorate(piece, i > 0 && (endless || i < tunnelCount - 1), endless ? i / 12 : cavesBuilt);
-            if (endless)
+            Decorate(piece, i > 0 && i < count - 1, ObstacleChance(i, count));
+            if (Streaming)
                 MoveFarCap(at);
             yield return null;
+        }
+
+        if (mode == CaveMode.Chapter)
+        {
+            BuildFinale(ref at);
+            yield break;
         }
 
         piece = PlacePiece(exit, ref at);
         AddCrystal(piece, 0.3f, 205f, 1.3f);
         AddCrystal(piece, 0.45f, 335f, 1.3f);
+    }
+
+    private float ObstacleChance(int tunnel, int count)
+    {
+        switch (mode)
+        {
+            case CaveMode.Chapter: return Mathf.Lerp(0.4f, 1f, tunnel / (count - 1f));
+            case CaveMode.Endless: return 0.65f + tunnel / 12 * 0.1f;
+            default: return 0.65f + cavesBuilt * 0.1f;
+        }
+    }
+
+    /// <summary>Ends the chapter with empty, darkening tunnels and the beacon floating in the middle of them.</summary>
+    private void BuildFinale(ref Vector3 at)
+    {
+        for (int i = 0; i < FinaleTunnels + 2; i++)
+        {
+            CavePiece piece = PlacePiece(tunnels[0], ref at);
+            // Fewer crystals each time: the next cave is the dark one.
+            if (i < 2)
+            {
+                AddCrystal(piece, 0.3f, 205f, 1.2f - i * 0.4f);
+                AddCrystal(piece, 0.5f, 335f, 1.2f - i * 0.4f);
+            }
+            if (i == FinaleTunnels - 1)
+                Beacon = Instantiate(beaconPrefab, piece.CenterAt(0f), Quaternion.identity, transform).transform;
+        }
+        MoveFarCap(at);
     }
 
     private CavePiece PickTunnel(Vector3 at, CavePiece previous, bool first)
@@ -238,10 +295,9 @@ public class CaveDirector : MonoBehaviour
         return piece;
     }
 
-    private void Decorate(CavePiece piece, bool obstacles, int difficulty)
+    private void Decorate(CavePiece piece, bool obstacles, float chance)
     {
         float[] rows = { 0.22f, 0.52f, 0.82f };
-        float chance = Mathf.Min(0.65f + difficulty * 0.1f, 1f);
 
         foreach (float row in rows)
         {

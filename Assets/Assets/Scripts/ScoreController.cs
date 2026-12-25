@@ -13,6 +13,8 @@ public class ScoreController : MonoBehaviour
 
     private int score = 0;
 
+    public int Score => score;
+
     private static bool InCave => CaveDirector.Instance != null && CaveDirector.Instance.InCave;
 
     // Start is called before the first frame update
@@ -39,7 +41,7 @@ public class ScoreController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (GameManager.Instance.IsGameOver)
+        if (GameManager.Instance.IsGameOver || GameManager.Instance.IsChapterComplete || !GameManager.Instance.HasStarted)
             return;
 
         scoreUpdate();

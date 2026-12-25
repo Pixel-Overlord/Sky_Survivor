@@ -17,6 +17,8 @@ Shader "SkySurvivor/Ship"
             float4 _CaveGlows[GLOWS];
             half4 _CaveGlowColor, _CaveAmbient;
             float4 _CaveBounds;
+            float4 _CaveBeacon;             // xyz position, w range
+            half4 _CaveBeaconColor;
 
             struct v2f { float4 pos : SV_POSITION; float3 world : TEXCOORD0; half3 normal : TEXCOORD1; half4 color : COLOR; };
 
@@ -47,6 +49,11 @@ Shader "SkySurvivor/Ship"
                     half a = saturate(1 - d / max(_CaveGlows[k].w * 1.3, 0.01));
                     light += _CaveGlowColor.rgb * (a * a * saturate(dot(n, g / max(d, 0.01)) * 0.8 + 0.2)) * 0.9;
                 }
+
+                float3 b = _CaveBeacon.xyz - i.world;
+                float bd = length(b);
+                half ba = saturate(1 - bd / max(_CaveBeacon.w, 0.01));
+                light += _CaveBeaconColor.rgb * (ba * ba * (0.3 + 0.7 * saturate(dot(n, b / max(bd, 0.01)))));
 
                 half3 toEye = normalize(_WorldSpaceCameraPos - i.world);
                 half rim = pow(1 - saturate(dot(n, toEye)), 4) * 0.25;
