@@ -33,7 +33,22 @@ public class ChapterData : ScriptableObject
     public int number = 1;
     public string title = "CRYSTAL CAVE";
     public string nextTitle = "THE DARK CAVE";
-    public bool nextIsReady;
+    [Tooltip("The chapter after this one. Leave empty until it exists.")]
+    public ChapterData next;
+
+    [Header("Cave")]
+    public CaveTheme theme;
+    [Tooltip("Number of tunnels before the end. Each one takes 2 seconds at normal speed.")]
+    public int tunnels = 34;
+    [Tooltip("Begin deep inside the cave instead of outside the mountain.")]
+    public bool startInside;
+
+    [Header("Goal")]
+    [Tooltip("What the player finds at the end.")]
+    public GameObject goal;
+    public bool goalSpins = true;
+    [Tooltip("Where the ship hovers at the end, relative to the goal.")]
+    public Vector3 hoverOffset = new Vector3(-1.6f, -2.2f, -9f);
 
     [Header("Names")]
     public string pilotName = "NOVA";
@@ -46,6 +61,25 @@ public class ChapterData : ScriptableObject
     public Line[] intro;
     public TimedLine[] during;
     public Line[] beacon;
+
+    /// <summary>The chapter being played. Survives scene reloads; null until the game has picked one.</summary>
+    public static ChapterData Current { get; set; }
+
+    /// <summary>Chapter 1 is always open; the others open when the one before is finished.</summary>
+    public bool IsUnlocked => number <= PlayerPrefs.GetInt("ChaptersDone", 0) + 1;
+
+    /// <summary>The furthest chapter the player may play, starting the search from this one.</summary>
+    public ChapterData FurthestUnlocked()
+    {
+        ChapterData chapter = this;
+        while (chapter.next != null && chapter.next.IsUnlocked)
+            chapter = chapter.next;
+        return chapter;
+    }
+
+    // Play mode can start without reloading scripts, which would keep the last chapter.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ForgetCurrent() => Current = null;
 
     public string NameOf(Speaker speaker)
     {

@@ -24,6 +24,9 @@ Shader "SkySurvivor/CaveRock"
             float4 _CaveGlows[GLOWS];     // xyz position, w range (0 = unused)
             half4 _CaveGlowColor, _CaveAmbient, _CaveFogColor, _CaveExitColor, _CaveHazeColor;
             float4 _CaveHeadlight;          // xyz position, w range
+            float4 _CaveBeamFrom;           // ship lamp: xyz position, w range
+            float4 _CaveBeamDirection;
+            half4 _CaveBeamColor;           // black when the cave has no lamp
             float4 _CaveBeacon;             // xyz position, w range
             half4 _CaveBeaconColor;
             float4 _CaveBounds;             // x entry z, y exit z, z fog distance, w haze distance
@@ -64,6 +67,14 @@ Shader "SkySurvivor/CaveRock"
                 float dist = length(d);
                 half a = saturate(1 - dist / max(_CaveHeadlight.w, 0.01));
                 light += a * a * (0.25 + 0.75 * saturate(dot(n, d / max(dist, 0.01)))) * half3(0.42, 0.4, 0.36) * (1 - day);
+
+                // Bright core with a soft edge, so the lamp shows where the ship is heading.
+                float3 m = i.world - _CaveBeamFrom.xyz;
+                float md = max(length(m), 0.01);
+                half cone = dot(m / md, _CaveBeamDirection.xyz);
+                cone = smoothstep(0.89, 0.975, cone) * 0.6 + smoothstep(0.96, 0.995, cone) * 0.8;
+                half reach = saturate(1 - md / max(_CaveBeamFrom.w, 0.01));
+                light += _CaveBeamColor.rgb * (cone * reach * (0.35 + 0.65 * saturate(dot(n, -m / md))));
 
                 for (int k = 0; k < GLOWS; k++)
                 {

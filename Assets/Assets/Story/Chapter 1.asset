@@ -15,7 +15,13 @@ MonoBehaviour:
   number: 1
   title: CRYSTAL CAVE
   nextTitle: THE DARK CAVE
-  nextIsReady: 0
+  next: {fileID: 11400000, guid: e203511cfb587634f99c0eb0b7ca872c, type: 2}
+  theme: {fileID: 11400000, guid: 440dd4131d3ddaa49a4e0eaee14b929a, type: 2}
+  tunnels: 34
+  startInside: 0
+  goal: {fileID: 8040439504863545383, guid: caebd4f6a28d0a44994a596f522aed0d, type: 3}
+  goalSpins: 1
+  hoverOffset: {x: -1.6, y: -2.2, z: -9}
   pilotName: NOVA
   coPilotName: KAI
   shipName: SHIP

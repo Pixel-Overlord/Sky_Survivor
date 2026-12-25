@@ -12,6 +12,7 @@ public class TitleScreen : MonoBehaviour
 
     private enum Page { Title, Story, Controls, Flight }
 
+    [Tooltip("Holds the opening story, whichever chapter is being played.")]
     [SerializeField] private ChapterData chapter;
     [SerializeField] private Camera view;
     [Tooltip("Everything only needed in flight: score, boost, signal and radio.")]
@@ -21,6 +22,10 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private CanvasGroup titlePage;
     [SerializeField] private CanvasGroup storyPage;
     [SerializeField] private CanvasGroup controlsPage;
+
+    [Header("Chapter choice, shown once a second chapter is open")]
+    [SerializeField] private GameObject chapterButton;
+    [SerializeField] private Text chapterLabel;
 
     [Header("Story page")]
     [SerializeField] private RawImage picture;
@@ -52,6 +57,10 @@ public class TitleScreen : MonoBehaviour
 
         titlePage.alpha = storyPage.alpha = controlsPage.alpha = 0f;
 
+        ChapterData playing = CaveDirector.Instance.Chapter;
+        chapterButton.SetActive(CaveDirector.Instance.FirstChapter.FurthestUnlocked().number > 1);
+        chapterLabel.text = "CHAPTER " + playing.number + " :  " + playing.title;
+
         // After a restart the flight begins at once.
         bool started = GameManager.Instance.HasStarted;
         swing = started ? 1f : 0f;
@@ -66,6 +75,14 @@ public class TitleScreen : MonoBehaviour
             OpenStory();
         else
             Fly();
+    }
+
+    /// <summary>Chapter button: changes to the next open chapter, or back to the first.</summary>
+    public void ChangeChapter()
+    {
+        ChapterData next = CaveDirector.Instance.Chapter.next;
+        ChapterData.Current = next != null && next.IsUnlocked ? next : CaveDirector.Instance.FirstChapter;
+        GameManager.Instance.GoToTitle();
     }
 
     /// <summary>Story button on the title page.</summary>

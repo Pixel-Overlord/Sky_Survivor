@@ -15,6 +15,9 @@ public class ScoreController : MonoBehaviour
 
     public int Score => score;
 
+    /// <summary>Adds a bonus. It shows up with the next score update.</summary>
+    public void AddPoints(int points) => score += points;
+
     private static bool InCave => CaveDirector.Instance != null && CaveDirector.Instance.InCave;
 
     // Start is called before the first frame update

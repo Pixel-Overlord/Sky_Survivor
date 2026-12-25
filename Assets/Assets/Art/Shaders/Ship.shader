@@ -19,6 +19,7 @@ Shader "SkySurvivor/Ship"
             float4 _CaveBounds;
             float4 _CaveBeacon;             // xyz position, w range
             half4 _CaveBeaconColor;
+            half _CaveShipLight;
 
             struct v2f { float4 pos : SV_POSITION; float3 world : TEXCOORD0; half3 normal : TEXCOORD1; half4 color : COLOR; };
 
@@ -41,6 +42,8 @@ Shader "SkySurvivor/Ship"
                 half key = saturate(dot(n, normalize(half3(-0.45, 0.8, -0.5))));
                 half3 light = lerp(half3(0.42, 0.47, 0.55), _CaveAmbient.rgb * 1.6 + 0.05, inside) * (0.75 + 0.25 * n.y);
                 light += key * lerp(half3(0.8, 0.77, 0.7), half3(0.5, 0.52, 0.56), inside);
+
+                light *= lerp(1, _CaveShipLight, inside);
 
                 for (int k = 0; k < GLOWS; k++)
                 {

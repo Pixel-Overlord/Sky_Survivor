@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63e4278a02c9b4948b20cb6575ca191b, type: 3}
+  m_Name: DarkCave
+  m_EditorClassIdentifier: Assembly-CSharp::CaveTheme
+  displayName: THE DARK CAVE
+  rock: {r: 0.36, g: 0.34, b: 0.33, a: 1}
+  obstacle: {r: 0.5, g: 0.47, b: 0.44, a: 1}
+  crystal: {r: 0.08, g: 0.72, b: 0.2, a: 1}
+  glow: {r: 0.08, g: 0.75, b: 0.2, a: 1}
+  ambient: {r: 0.004, g: 0.006, b: 0.008, a: 1}
+  fog: {r: 0.006, g: 0.009, b: 0.012, a: 1}
+  exitLight: {r: 1.5, g: 0.85, b: 0.35, a: 1}
+  fogDistance: 280
+  headlightRange: 0
+  glowSize: 0.62
+  shipLight: 0.5
+  lights:
+  - {fileID: 4170177797300711341, guid: 837ddbfadfc894e46b96fd556bd11053, type: 3}
+  - {fileID: 7490760224549756213, guid: 05954b2bd76fd6943b656bd017f9949b, type: 3}
+  - {fileID: 511297823449835043, guid: 9bcbae38411f2d844b7a95d2e265cdcd, type: 3}
+  lightsGrowUp: 1
+  lightOneSide: 1
+  beamRange: 260
+  beam: {r: 2.3, g: 2, b: 1.5, a: 1}
+  floaters:
+  - {fileID: 5561340168608441667, guid: e63448165c2ee3941a7ca7ae963fc9bd, type: 3}
+  - {fileID: 4626950740401760932, guid: f944c792d0a1fc0478bdf4f24c309b40, type: 3}
+  extraTunnels:
+  - {fileID: 3524090528839665441, guid: 43fa1be0062959f4e8e3f5112a17f26f, type: 3}
+  fallingChance: 0.5

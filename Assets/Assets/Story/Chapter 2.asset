@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abc9e9778fb8613469056278ab068740, type: 3}
+  m_Name: Chapter 2
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterData
+  number: 2
+  title: THE DARK CAVE
+  nextTitle: THE WATER CAVE
+  next: {fileID: 0}
+  theme: {fileID: 11400000, guid: 55dc71dc0a7455e4fac32d5030a8a684, type: 2}
+  tunnels: 36
+  startInside: 1
+  goal: {fileID: 9177579880581940647, guid: a4f1364c83092534190ca21149a01da8, type: 3}
+  goalSpins: 0
+  hoverOffset: {x: -3.3, y: 0.7, z: -8}
+  pilotName: NOVA
+  coPilotName: KAI
+  shipName: SHIP
+  prologue: []
+  intro:
+  - speaker: 0
+    text: Lamp on. I can't even see the walls.
+  - speaker: 2
+    text: The lamp is fading. Those mushrooms can charge it. Fly close to them.
+  during:
+  - progress: 0.27
+    line:
+      speaker: 1
+      text: '{pilot}? Is that you? Follow my voice.'
+  - progress: 0.36
+    line:
+      speaker: 0
+      text: '{copilot}! Where are you?'
+  - progress: 0.52
+    line:
+      speaker: 2
+      text: Warning. That voice is coming from every direction.
+  - progress: 0.68
+    line:
+      speaker: 1
+      text: Turn off your lamp, {pilot}. You don't need it.
+  - progress: 0.8
+    line:
+      speaker: 0
+      text: '{copilot} is afraid of the dark. That isn''t {copilot}.'
+  beacon:
+  - speaker: 0
+    text: That's {copilot}'s ship!
+  - speaker: 2
+    text: The cockpit is open and the seat is empty. The engine is still warm.
+  - speaker: 1
+    text: If you found my ship, follow the water. And don't trust the voice.
+  - speaker: 0
+    text: Still alive. I'm right behind you, {copilot}.

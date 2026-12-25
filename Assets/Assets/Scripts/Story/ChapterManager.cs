@@ -4,15 +4,12 @@ using UnityEngine.UI;
 /// <summary>Runs one chapter: plays the story lines, updates the signal, and stages the ending at the beacon.</summary>
 public class ChapterManager : MonoBehaviour
 {
-    [SerializeField] private ChapterData chapter;
     [SerializeField] private PlaneController plane;
     [SerializeField] private ScoreController score;
     [SerializeField] private RadioMessages radio;
     [SerializeField] private SignalMeter signal;
     [Tooltip("How far before the beacon the ship takes over. Must stay inside the clear tunnels at the end.")]
     [SerializeField] private float finaleDistance = 260f;
-    [Tooltip("Where the ship hovers, relative to the beacon.")]
-    [SerializeField] private Vector3 hoverOffset = new Vector3(-1.6f, -2.2f, -9f);
     [ColorUsage(false, true)]
     [SerializeField] private Color beaconLight = new Color(3.4f, 1.25f, 0.22f);
 
@@ -26,6 +23,7 @@ public class ChapterManager : MonoBehaviour
     [SerializeField] private Text endNext;
     [SerializeField] private Button continueButton;
 
+    private ChapterData chapter;
     private int nextLine;
     private bool introPlayed;
     private bool finale;
@@ -36,6 +34,7 @@ public class ChapterManager : MonoBehaviour
 
     private void Start()
     {
+        chapter = Cave.Chapter;
         radio.Setup(chapter);
         endScreen.gameObject.SetActive(false);
         Shader.SetGlobalVector("_CaveBeacon", Vector4.zero);
@@ -45,9 +44,7 @@ public class ChapterManager : MonoBehaviour
         {
             Destroy(signal.gameObject);
             enabled = false;
-            return;
         }
-
     }
 
     private void OnDestroy()
@@ -100,7 +97,8 @@ public class ChapterManager : MonoBehaviour
             return;
 
         Transform beacon = Cave.Beacon;
-        beacon.rotation = Quaternion.Euler(4f * Mathf.Sin(Time.time * 0.9f), Time.time * 22f, 5f * Mathf.Sin(Time.time * 0.7f));
+        if (chapter.goalSpins)
+            beacon.rotation = Quaternion.Euler(4f * Mathf.Sin(Time.time * 0.9f), Time.time * 22f, 5f * Mathf.Sin(Time.time * 0.7f));
         Vector3 p = beacon.position;
         Shader.SetGlobalVector("_CaveBeacon", new Vector4(p.x, p.y, p.z, 95f));
         Shader.SetGlobalColor("_CaveBeaconColor", beaconLight * (0.45f + 0.55f * signal.Pulse));
@@ -110,7 +108,7 @@ public class ChapterManager : MonoBehaviour
     {
         finale = true;
         GameManager.Instance.CompleteChapter();
-        plane.FlyTo(Cave.Beacon.position + hoverOffset);
+        plane.FlyTo(Cave.Beacon.position + chapter.hoverOffset);
         foreach (GameObject item in flightUI)
             item.SetActive(false);
 
@@ -143,9 +141,16 @@ public class ChapterManager : MonoBehaviour
     /// <summary>Called by the Title button.</summary>
     public void ToTitle() => GameManager.Instance.GoToTitle();
 
-    /// <summary>Called by the Continue button. The next chapter does not exist yet.</summary>
+    /// <summary>Called by the Continue button. Flies straight into the next chapter if there is one.</summary>
     public void Continue()
     {
+        if (chapter.next != null)
+        {
+            ChapterData.Current = chapter.next;
+            GameManager.Instance.RestartGame();
+            return;
+        }
+
         endNext.text = chapter.nextTitle + "  -  COMING SOON";
         continueButton.interactable = false;
     }
