@@ -166,6 +166,10 @@ public class PlaneController : MonoBehaviour
         if (collision.gameObject.CompareTag("Obstacle"))
         {
             GameManager.Instance.GameOver();
+
+            // Stop dead at the wall. The end of a chapter ignores hits, so check that the crash counted.
+            if (GameManager.Instance.IsGameOver)
+                rb.isKinematic = true;
         }
     }
 }

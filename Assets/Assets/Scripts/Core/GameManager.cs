@@ -10,9 +10,7 @@ public class GameManager : MonoBehaviour
     private bool isPaused;
     private Coroutine freeze;
 
-    [SerializeField] private Animator gameOverAnimaion;
     [SerializeField] private Animator playPauseAnimaion;
-    [SerializeField] private GameObject restartButton;
 
     private void Awake()
     {
@@ -21,7 +19,6 @@ public class GameManager : MonoBehaviour
         else
             Destroy(gameObject);
 
-        restartButton.SetActive(false);
         HasStarted = skipTitle;
         skipTitle = false;
     }
@@ -71,11 +68,7 @@ public class GameManager : MonoBehaviour
             return;
 
         isGameOver = true;
-        gameOverAnimaion.Play("blink");
-
         Debug.Log("GAME OVER");
-
-        restartButton.SetActive(true);
     }
 
     public void TogglePause()
