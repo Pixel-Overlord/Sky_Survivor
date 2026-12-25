@@ -1,30 +1,29 @@
 {
  "PlaneController": {
-  "what": "Reads the arrow/WASD keys and flies the plane by setting its Rigidbody velocity directly. Forward speed is constant (80 in the City scene); sideways and vertical speed are 70.",
-  "why": "Without it nothing moves: ground recycling, building spawning and scoring all follow this plane's position.",
-  "gotcha": "The serialized 'ground' field is never read. Forward speed never increases, so the game does not get harder over time."
+  "what": "Reads the keys and flies the ship: steering, boost (Shift) and dodge (Q / E). Normal speed is 80 and boost speed is 130.",
+  "why": "Everything follows this ship: the cave is built ahead of it, and scoring and visuals read its state.",
+  "gotcha": "Keyboard only so far; there are no touch controls. The old plane is still in the scene, switched off, with its own copy of this script."
  },
  "PlaneController.planeGetter": {
   "what": "Read-only access to the plane's Rigidbody.",
   "why": "ScoreController needs the plane's height. Without this it could not apply the height-50 scoring rule."
  },
  "PlaneController.Awake": {
-  "what": "Stores the Rigidbody that every physics step then uses.",
-  "why": "If it fails, movement and scoring both throw null errors. RequireComponent on the class guarantees the Rigidbody exists."
+  "what": "Stores the Rigidbody and sets the starting speed.",
+  "why": "If it fails, movement and scoring both break. RequireComponent guarantees the Rigidbody exists."
  },
  "PlaneController.Update": {
-  "what": "Samples the Horizontal and Vertical axes each frame, and stops sampling after game over.",
-  "why": "Keeps input reading per frame and movement in the physics step, so short key presses are not missed."
+  "what": "Reads steering, boost and dodge keys each frame, and clears them all after a crash.",
+  "why": "Reading per frame means short key presses are not missed. Boost and dodge are ignored while paused."
  },
  "PlaneController.FixedUpdate": {
-  "what": "Calls move() on every physics step until game over.",
-  "why": "Its game-over check is what takes control away from the player after a crash.",
-  "gotcha": "Velocity is not reset on game over, so the plane can keep drifting after a crash."
+  "what": "Ends a finished dodge and calls move() on every physics step until game over.",
+  "why": "Its game-over check is what takes control away after a crash.",
+  "gotcha": "Velocity is not reset on game over, so the ship can keep drifting after a crash."
  },
  "PlaneController.move": {
-  "what": "Plays the Tilt Left or Tilt Right animation, then sets the velocity from the current input and the constant forward speed.",
-  "why": "This is the whole flight feel. It also stops the plane climbing above 200, so nobody can fly over the cave mountain. A boost or speed ramp would be added here.",
-  "gotcha": "Fetches the Animator with GetComponent on every physics step; caching it in Awake would be cheaper."
+  "what": "Sets the velocity from steering, forward speed and any dodge.",
+  "why": "This is the whole flight feel. It also stops the ship climbing above 200, so nobody can fly over the mountain."
  },
  "PlaneController.OnCollisionEnter": {
   "what": "Ends the game when the plane hits anything tagged Obstacle.",
@@ -87,9 +86,9 @@
   "why": "Ties scoring to game time, so the score stops while the game is paused."
  },
  "ScoreController.scoreUpdate": {
-  "what": "Adds a point below height 50, or 3 inside a cave. Removes one above 50 in the city. Then refreshes the text.",
-  "why": "The full scoring rule, about 50 points a second at Unity's default physics rate.",
-  "gotcha": "Risk is not rewarded: skimming a building scores the same as empty air. The score can also go below zero."
+  "what": "Adds a point per physics step, doubled while boosting, times the cave bonus. Removes one above height 50 in the city.",
+  "why": "Doubling makes boosting a choice between safety and score.",
+  "gotcha": "Near misses are not rewarded yet. The score can still go below zero in the city."
  },
  "GroundManager": {
   "what": "Endless-runner recycling: moves tiles that are behind the plane to the front of the line.",
@@ -312,5 +311,59 @@
  "CaveDirector.Release": {
   "what": "Hides one object and stores it for reuse.",
   "why": "Shared by both ways of clearing the cave."
+ },
+ "PlaneController.IsBoosting": {
+  "what": "True while boosting.",
+  "why": "Folds the wings, doubles the points and raises the speed."
+ },
+ "PlaneController.BoostEnergy": {
+  "what": "Boost left in the meter, 0 to 1.",
+  "why": "Shown by the on-screen meter. It limits how long a player can boost."
+ },
+ "PlaneController.DodgeDirection": {
+  "what": "-1 while dodging left, 1 while dodging right, otherwise 0.",
+  "why": "Tells the visuals which way to roll and which side jet to fire."
+ },
+ "PlaneController.Steering": {
+  "what": "Current steering input on both axes.",
+  "why": "Lets the model bank without reading the keys itself."
+ },
+ "PlaneController.updateBoost": {
+  "what": "Starts or ends the boost, and drains or refills the meter.",
+  "why": "A full meter lasts 2.5 s and refills in 6 s. Once empty, the key must be pressed again, so boost does not stutter."
+ },
+ "PlaneController.Dodge": {
+  "what": "Starts a quick sideways jump unless one happened too recently.",
+  "why": "The emergency escape: 9 units in 0.28 s, then a 0.7 s wait.",
+  "gotcha": "A dodge does not protect the ship. Hitting something mid-dodge still ends the game."
+ },
+ "ShipVisual": {
+  "what": "Moves the ship model to match how it is flying: banking, wing fold, dodge roll, flames, camera view and boost meter.",
+  "why": "Keeps looks separate from flight, so the model can change without touching the controls.",
+  "gotcha": "Fold angles (64 back, 32 down) match the reference and BlenderSource/build_ship.py."
+ },
+ "ShipVisual.Awake": {
+  "what": "Remembers the normal camera angle and prepares the glow settings.",
+  "why": "The camera returns to this view when a boost ends."
+ },
+ "ShipVisual.LateUpdate": {
+  "what": "Updates the fold, lean, flames, camera and meter after the ship has moved.",
+  "why": "Also switches the wing colliders off while folded, so a boosting ship really does fit through smaller gaps."
+ },
+ "ShipVisual.FoldWing": {
+  "what": "Swings one wing back around its ring, then tilts it down against the body.",
+  "why": "The order matters: tilting first would swing the wing through the body."
+ },
+ "ShipVisual.UpdateLean": {
+  "what": "Banks and pitches the model with steering, and spins it once per dodge.",
+  "why": "Only the model turns. The colliders stay level, so a roll cannot cause a crash by itself."
+ },
+ "ShipVisual.UpdateFlames": {
+  "what": "Sizes the engine flames, side jets and glow for the current speed and dodge.",
+  "why": "Shows boost and dodge at a glance, and shuts the engines off after a crash."
+ },
+ "ShipVisual.SetFlame": {
+  "what": "Scales one flame, or hides it when it is very short.",
+  "why": "Hidden flames cost nothing to draw."
  }
 }

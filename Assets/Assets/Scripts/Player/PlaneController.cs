@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 public class PlaneController : MonoBehaviour
@@ -9,10 +9,34 @@ public class PlaneController : MonoBehaviour
 
     [SerializeField] private float maxAltitude = 200f;
 
-    [SerializeField] private Transform ground;
+    [Header("Boost (hold Shift)")]
+    [SerializeField] private float boostSpeed = 130f;
+    [Tooltip("How quickly the speed changes when boost starts or stops.")]
+    [SerializeField] private float boostAcceleration = 140f;
+    [Tooltip("Seconds of boost in a full meter.")]
+    [SerializeField] private float boostDuration = 2.5f;
+    [Tooltip("Seconds to refill an empty meter.")]
+    [SerializeField] private float boostRecharge = 6f;
+    [Tooltip("Meter needed before boost can start, so an empty meter does not stutter.")]
+    [SerializeField, Range(0f, 1f)] private float boostMinimum = 0.2f;
+
+    [Header("Dodge (Q / E)")]
+    [SerializeField] private float dodgeDistance = 9f;
+    [SerializeField] private float dodgeTime = 0.28f;
+    [SerializeField] private float dodgeCooldown = 0.7f;
 
     /// <summary>Scales sideways and vertical speed. Caves lower it so tight spaces stay controllable.</summary>
     public float SteerScale { get; set; } = 1f;
+
+    /// <summary>Remaining boost, 0 to 1.</summary>
+    public float BoostEnergy { get; private set; } = 1f;
+    public bool IsBoosting { get; private set; }
+
+    /// <summary>-1 while dodging left, 1 while dodging right, otherwise 0.</summary>
+    public int DodgeDirection { get; private set; }
+
+    /// <summary>Current steering input, -1 to 1 on each axis. Used for banking.</summary>
+    public Vector2 Steering => new Vector2(horizontalInput, verticalInput);
 
     private Rigidbody rb;
 
@@ -20,19 +44,64 @@ public class PlaneController : MonoBehaviour
 
     private float verticalInput;
     private float horizontalInput;
+    private float currentForwardSpeed;
+    private float dodgeEndTime;
+    private float nextDodgeTime;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        currentForwardSpeed = forwardSpeed;
     }
 
     private void Update()
     {
         if (GameManager.Instance.IsGameOver)
+        {
+            IsBoosting = false;
+            DodgeDirection = 0;
+            horizontalInput = verticalInput = 0f;
             return;
+        }
 
         verticalInput = Input.GetAxis("Vertical");
         horizontalInput = Input.GetAxis("Horizontal");
+
+        // Ignore key presses while the game is paused.
+        if (Time.timeScale == 0f)
+            return;
+
+        updateBoost(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift),
+            Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift));
+
+        if (Input.GetKeyDown(KeyCode.Q))
+            Dodge(-1);
+        else if (Input.GetKeyDown(KeyCode.E))
+            Dodge(1);
+    }
+
+    private void updateBoost(bool held, bool pressed)
+    {
+        // An empty meter ends the boost until the key is pressed again.
+        if (IsBoosting)
+            IsBoosting = held && BoostEnergy > 0f;
+        else
+            IsBoosting = pressed && BoostEnergy >= boostMinimum;
+
+        float change = IsBoosting ? -Time.deltaTime / boostDuration : Time.deltaTime / boostRecharge;
+        BoostEnergy = Mathf.Clamp01(BoostEnergy + change);
+    }
+
+    /// <summary>Starts a quick sideways jump. Direction is -1 for left or 1 for right.</summary>
+    public bool Dodge(int direction)
+    {
+        if (Time.time < nextDodgeTime || GameManager.Instance.IsGameOver)
+            return false;
+
+        DodgeDirection = direction;
+        dodgeEndTime = Time.time + dodgeTime;
+        nextDodgeTime = dodgeEndTime + dodgeCooldown;
+        return true;
     }
 
     private void FixedUpdate()
@@ -40,31 +109,31 @@ public class PlaneController : MonoBehaviour
         if (GameManager.Instance.IsGameOver)
             return;
 
+        if (DodgeDirection != 0 && Time.time >= dodgeEndTime)
+            DodgeDirection = 0;
+
         move();
     }
 
     private void move()
     {
-        if (horizontalInput < 0)    // Player has pressed A
-        {
-            rb.GetComponent<Animator>().Play("Tilt Left");
-        }
-        else if (horizontalInput > 0)
-        {
-            rb.GetComponent<Animator>().Play("Tilt Right");
-        }
+        currentForwardSpeed = Mathf.MoveTowards(currentForwardSpeed, IsBoosting ? boostSpeed : forwardSpeed, boostAcceleration * Time.fixedDeltaTime);
 
         Vector3 movement = new Vector3(
         horizontalInput * movementSpeed * SteerScale,
         verticalInput * movementSpeed * SteerScale,
-        forwardSpeed);
+        currentForwardSpeed);
+
+        // A dodge replaces sideways steering, so it always covers the same distance.
+        if (DodgeDirection != 0)
+            movement.x = DodgeDirection * dodgeDistance / dodgeTime;
 
         // Stops the plane from climbing over the cave's mountain.
         if (rb.position.y > maxAltitude && movement.y > 0f)
             movement.y = 0f;
 
         rb.linearVelocity = movement;
-    }   
+    }
 
     /*
      * If there is any collision between player and the Obstacle, Game Manager sets the Game as over and log a message.

@@ -330,7 +330,7 @@
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
    "line": "L26",
    "layer": 2,
-   "in": 6,
+   "in": 8,
    "out": 0
   },
   {
@@ -510,14 +510,50 @@
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
    "line": "L3",
    "layer": 1,
-   "in": 2,
-   "out": 7
+   "in": 3,
+   "out": 13
   },
   {
    "id": "PlaneController.SteerScale",
    "label": "PlaneController.SteerScale",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L15",
+   "line": "L29",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.BoostEnergy",
+   "label": "PlaneController.BoostEnergy",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L32",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.IsBoosting",
+   "label": "PlaneController.IsBoosting",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L33",
+   "layer": 1,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.DodgeDirection",
+   "label": "PlaneController.DodgeDirection",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L36",
+   "layer": 1,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.Steering",
+   "label": "PlaneController.Steering",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L39",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -526,7 +562,7 @@
    "id": "PlaneController.planeGetter",
    "label": "PlaneController.planeGetter",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L19",
+   "line": "L43",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -535,7 +571,7 @@
    "id": "PlaneController.Awake",
    "label": "PlaneController.Awake",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L24",
+   "line": "L51",
    "layer": 1,
    "in": 1,
    "out": 0
@@ -544,16 +580,34 @@
    "id": "PlaneController.Update",
    "label": "PlaneController.Update",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L29",
+   "line": "L57",
    "layer": 1,
    "in": 1,
+   "out": 3
+  },
+  {
+   "id": "PlaneController.updateBoost",
+   "label": "PlaneController.updateBoost",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L83",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.Dodge",
+   "label": "PlaneController.Dodge",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L96",
+   "layer": 1,
+   "in": 2,
    "out": 1
   },
   {
    "id": "PlaneController.FixedUpdate",
    "label": "PlaneController.FixedUpdate",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L38",
+   "line": "L107",
    "layer": 1,
    "in": 1,
    "out": 2
@@ -562,7 +616,7 @@
    "id": "PlaneController.move",
    "label": "PlaneController.move",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L46",
+   "line": "L118",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -571,10 +625,73 @@
    "id": "PlaneController.OnCollisionEnter",
    "label": "PlaneController.OnCollisionEnter",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L72",
+   "line": "L141",
    "layer": 1,
    "in": 1,
    "out": 1
+  },
+  {
+   "id": "ShipVisual",
+   "label": "ShipVisual",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L7",
+   "layer": 1,
+   "in": 0,
+   "out": 7
+  },
+  {
+   "id": "ShipVisual.Awake",
+   "label": "ShipVisual.Awake",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L52",
+   "layer": 1,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "ShipVisual.LateUpdate",
+   "label": "ShipVisual.LateUpdate",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L58",
+   "layer": 1,
+   "in": 1,
+   "out": 5
+  },
+  {
+   "id": "ShipVisual.FoldWing",
+   "label": "ShipVisual.FoldWing",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L76",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ShipVisual.UpdateLean",
+   "label": "ShipVisual.UpdateLean",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L83",
+   "layer": 1,
+   "in": 2,
+   "out": 2
+  },
+  {
+   "id": "ShipVisual.UpdateFlames",
+   "label": "ShipVisual.UpdateFlames",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L99",
+   "layer": 1,
+   "in": 2,
+   "out": 3
+  },
+  {
+   "id": "ShipVisual.SetFlame",
+   "label": "ShipVisual.SetFlame",
+   "file": "Assets/Assets/Scripts/Player/ShipVisual.cs",
+   "line": "L123",
+   "layer": 1,
+   "in": 2,
+   "out": 0
   },
   {
    "id": "ScoreController",
@@ -628,7 +745,7 @@
    "line": "L48",
    "layer": 2,
    "in": 2,
-   "out": 1
+   "out": 2
   }
  ],
  "edges": [
@@ -1129,7 +1246,27 @@
   },
   {
    "s": "PlaneController",
+   "t": "PlaneController.BoostEnergy",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.Dodge",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.DodgeDirection",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
    "t": "PlaneController.FixedUpdate",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.IsBoosting",
    "r": "has member"
   },
   {
@@ -1140,6 +1277,11 @@
   {
    "s": "PlaneController",
    "t": "PlaneController.SteerScale",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.Steering",
    "r": "has member"
   },
   {
@@ -1156,6 +1298,16 @@
    "s": "PlaneController",
    "t": "PlaneController.planeGetter",
    "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.updateBoost",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController.Dodge",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
   },
   {
    "s": "PlaneController.FixedUpdate",
@@ -1176,6 +1328,16 @@
    "s": "PlaneController.Update",
    "t": "GameManager.IsGameOver",
    "r": "reads"
+  },
+  {
+   "s": "PlaneController.Update",
+   "t": "PlaneController.Dodge",
+   "r": "calls"
+  },
+  {
+   "s": "PlaneController.Update",
+   "t": "PlaneController.updateBoost",
+   "r": "calls"
   },
   {
    "s": "ScoreController",
@@ -1235,6 +1397,96 @@
   {
    "s": "ScoreController.scoreUpdate",
    "t": "CaveDirector.ScoreMultiplier",
+   "r": "reads"
+  },
+  {
+   "s": "ScoreController.scoreUpdate",
+   "t": "PlaneController.IsBoosting",
+   "r": "reads"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "PlaneController",
+   "r": "references"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "ShipVisual.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "ShipVisual.FoldWing",
+   "r": "has member"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "ShipVisual.LateUpdate",
+   "r": "has member"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "ShipVisual.SetFlame",
+   "r": "has member"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "ShipVisual.UpdateFlames",
+   "r": "has member"
+  },
+  {
+   "s": "ShipVisual",
+   "t": "ShipVisual.UpdateLean",
+   "r": "has member"
+  },
+  {
+   "s": "ShipVisual.LateUpdate",
+   "t": "PlaneController.BoostEnergy",
+   "r": "reads"
+  },
+  {
+   "s": "ShipVisual.LateUpdate",
+   "t": "PlaneController.IsBoosting",
+   "r": "reads"
+  },
+  {
+   "s": "ShipVisual.LateUpdate",
+   "t": "ShipVisual.FoldWing",
+   "r": "calls"
+  },
+  {
+   "s": "ShipVisual.LateUpdate",
+   "t": "ShipVisual.UpdateFlames",
+   "r": "calls"
+  },
+  {
+   "s": "ShipVisual.LateUpdate",
+   "t": "ShipVisual.UpdateLean",
+   "r": "calls"
+  },
+  {
+   "s": "ShipVisual.UpdateFlames",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "ShipVisual.UpdateFlames",
+   "t": "PlaneController.DodgeDirection",
+   "r": "reads"
+  },
+  {
+   "s": "ShipVisual.UpdateFlames",
+   "t": "ShipVisual.SetFlame",
+   "r": "calls"
+  },
+  {
+   "s": "ShipVisual.UpdateLean",
+   "t": "PlaneController.DodgeDirection",
+   "r": "reads"
+  },
+  {
+   "s": "ShipVisual.UpdateLean",
+   "t": "PlaneController.Steering",
    "r": "reads"
   }
  ]
