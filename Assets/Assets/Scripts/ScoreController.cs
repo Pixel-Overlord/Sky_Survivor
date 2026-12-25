@@ -9,7 +9,7 @@ public class ScoreController : MonoBehaviour
     [SerializeField] private BuildingSpawner buildingSpawner;
     [SerializeField] private Text scoreText;
 
-    private bool canPlay;
+    private bool canPlay = true;
 
     private int score = 0;
 
@@ -49,7 +49,9 @@ public class ScoreController : MonoBehaviour
     {
         if (canPlay)
         {
-            score += InCave ? CaveDirector.Instance.ScoreMultiplier : 1;
+            // Boosting is riskier, so it pays double.
+            int points = planeController.IsBoosting ? 2 : 1;
+            score += InCave ? points * CaveDirector.Instance.ScoreMultiplier : points;
         }
         else
         {
