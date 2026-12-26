@@ -35,6 +35,14 @@ public class CaveDirector : MonoBehaviour
     [SerializeField] private GameObject[] pillars;
     [SerializeField] private GameObject[] boulders;
     [SerializeField] private GameObject[] crystals;
+    [Tooltip("Widens and raises tunnel pieces without changing their length or obstacle sizes.")]
+    [SerializeField, Range(1f, 2f)] private float caveWidth = 1.4f;
+
+    [Header("Endless")]
+    [Tooltip("Chance of a glowing plant at each spot once the run is deep, so light gets harder to find.")]
+    [SerializeField, Range(0f, 1f)] private float deepLightChance = 0.5f;
+    [Tooltip("Tunnels until lights are that rare.")]
+    [SerializeField] private int deepTunnels = 80;
 
     [Header("Pacing")]
     [Tooltip("Chapter: ends at the beacon. Endless: never ends. WithCity: alternates with the city, which must then be enabled.")]
@@ -79,6 +87,7 @@ public class CaveDirector : MonoBehaviour
     public ChapterData Chapter { get; private set; }
     public ChapterData FirstChapter => firstChapter;
     public CaveTheme Theme => theme;
+    public float CaveWidth => caveWidth;
 
     /// <summary>The co-pilot's beacon, once the end of the chapter has been built.</summary>
     public Transform Beacon { get; private set; }
@@ -87,6 +96,7 @@ public class CaveDirector : MonoBehaviour
     public float Progress => mode == CaveMode.Chapter ? Mathf.InverseLerp(startZ, BeaconZ, PlaneZ) : 0f;
     public float DistanceToBeacon => BeaconZ - PlaneZ;
     public bool IsChapter => mode == CaveMode.Chapter;
+    public bool IsEndless => mode == CaveMode.Endless;
 
     private float BeaconZ => startZ + entrance.length + (Chapter.tunnels + FinaleTunnels - 1) * tunnels[0].length;
     private float sunIntensity;
@@ -96,7 +106,7 @@ public class CaveDirector : MonoBehaviour
     public bool InCave { get; private set; }
     public int ScoreMultiplier => InCave ? caveScoreMultiplier : 1;
 
-    private bool StartInside => mode == CaveMode.Chapter && Chapter.startInside;
+    private bool StartInside => Streaming && Chapter.startInside;
     private float PlaneZ => plane.transform.position.z;
 
     private void Awake()
@@ -109,6 +119,8 @@ public class CaveDirector : MonoBehaviour
             ChapterData.Current = firstChapter.FurthestUnlocked();
         Chapter = ChapterData.Current;
         theme = Chapter.theme;
+        if (Chapter.endless)
+            mode = CaveMode.Endless;
         tunnelChoices = theme.extraTunnels.Length == 0 ? tunnels : tunnels.Concat(theme.extraTunnels).ToArray();
 
         rockMaterial = Copy(rockMaterial);
@@ -233,7 +245,8 @@ public class CaveDirector : MonoBehaviour
             }
             else if (InCave && z < nameUntilZ)
             {
-                text = caveScoreMultiplier > 1 ? theme.displayName + "  x" + caveScoreMultiplier : theme.displayName;
+                string place = IsEndless ? "FLY CLOSE TO KEEP YOUR LIGHT" : theme.displayName;
+                text = caveScoreMultiplier > 1 ? place + "  x" + caveScoreMultiplier : place;
             }
         }
 
@@ -267,7 +280,8 @@ public class CaveDirector : MonoBehaviour
             previous = prefab;
             piece = PlacePiece(prefab, ref at);
             // The first and last tunnels stay clear so entering and leaving feel fair.
-            Decorate(piece, i > (StartInside ? 1 : 0) && i < count - 1, ObstacleChance(i, count));
+            Decorate(piece, i > (StartInside ? 1 : 0) && i < count - 1, ObstacleChance(i, count),
+                IsEndless ? Mathf.Lerp(1f, deepLightChance, i / (float)deepTunnels) : 1f);
             if (Streaming)
                 MoveFarCap(at);
             // Inside, the tunnel around the ship must be complete before the first picture is drawn.
@@ -291,7 +305,7 @@ public class CaveDirector : MonoBehaviour
         switch (mode)
         {
             case CaveMode.Chapter: return Mathf.Lerp(0.4f, 1f, tunnel / (count - 1f));
-            case CaveMode.Endless: return 0.65f + tunnel / 12 * 0.1f;
+            case CaveMode.Endless: return Mathf.Lerp(0.45f, 1f, tunnel / 45f);
             default: return 0.65f + cavesBuilt * 0.1f;
         }
     }
@@ -325,7 +339,7 @@ public class CaveDirector : MonoBehaviour
         for (int tries = 0; tries < 20; tries++)
         {
             CavePiece p = tunnelChoices[Random.Range(0, tunnelChoices.Length)];
-            Vector2 end = (Vector2)at + p.endOffset;
+            Vector2 end = (Vector2)at + p.endOffset * caveWidth;
             // Stay above the ground (y -50) and inside the city walls.
             if (p != previous && end.y > -10f && end.y < 60f && Mathf.Abs(end.x) < 420f)
                 return p;
@@ -336,13 +350,14 @@ public class CaveDirector : MonoBehaviour
     private CavePiece PlacePiece(CavePiece prefab, ref Vector3 at)
     {
         CavePiece piece = Take(prefab.gameObject, at, Quaternion.identity, 1f).GetComponent<CavePiece>();
-        at += new Vector3(prefab.endOffset.x, prefab.endOffset.y, prefab.length);
+        piece.Widen(caveWidth);
+        at += new Vector3(piece.EndPoint.x, piece.EndPoint.y, piece.length);
         // Obstacles are placed by raycasting this wall, so its collider must move now.
         Physics.SyncTransforms();
         return piece;
     }
 
-    private void Decorate(CavePiece piece, bool obstacles, float chance)
+    private void Decorate(CavePiece piece, bool obstacles, float chance, float lightChance)
     {
         float[] rows = { 0.22f, 0.52f, 0.82f };
 
@@ -354,9 +369,10 @@ public class CaveDirector : MonoBehaviour
             float highest = theme.lightsGrowUp ? -20f : 30f;
             bool leftOnly = theme.lightOneSide && Random.value < 0.5f;
             bool rightOnly = theme.lightOneSide && !leftOnly;
-            if (!rightOnly)
+            bool lit = Random.value < lightChance;
+            if (lit && !rightOnly)
                 AddCrystal(piece, t - 0.08f, 180f - Random.Range(-55f, highest), Random.Range(0.8f, 1.8f));
-            if (!leftOnly)
+            if (lit && !leftOnly)
                 AddCrystal(piece, t - 0.08f, Random.Range(-55f, highest), Random.Range(0.8f, 1.8f));
 
             if (obstacles && piece.allowObstacles && Random.value < chance)
@@ -381,8 +397,9 @@ public class CaveDirector : MonoBehaviour
                 AddSpike(stalagmites, piece, t + 0.05f, 270f + side * 35f, Vector3.up);
                 break;
             case 3:
-                Vector3 c = piece.CenterAt(t) + Vector3.right * side * Random.Range(4f, 13f);
-                Take(Pick(pillars), c, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), 1f);
+                Vector3 c = piece.CenterAt(t) + Vector3.right * side * Random.Range(4f, 13f) * caveWidth;
+                GameObject pillar = Take(Pick(pillars), c, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), 1f);
+                pillar.transform.localScale = new Vector3(1f, caveWidth, 1f);
                 break;
             case 5:
                 AddFloater(piece, t, side);
@@ -420,12 +437,13 @@ public class CaveDirector : MonoBehaviour
             falling = spike.AddComponent<FallingSpike>();
         // About a third of the spike sinks into the floor. The distance gives it time to land before the ship arrives.
         float length = spike.GetComponent<MeshFilter>().sharedMesh.bounds.max.y * spike.transform.localScale.y;
-        falling.Arm(plane.transform, 210f, floor.point.y + length * 0.65f);
+        float notice = Mathf.Max(210f, plane.TopSpeed * 1.7f) * Mathf.Sqrt(caveWidth);
+        falling.Arm(plane.transform, notice, floor.point.y + length * 0.65f);
     }
 
     private void AddFloater(CavePiece piece, float t, float side)
     {
-        Vector3 c = piece.CenterAt(t) + new Vector3(side * Random.Range(5f, 12f), Random.Range(-7f, 4f), 0f);
+        Vector3 c = piece.CenterAt(t) + new Vector3(side * Random.Range(5f, 12f), Random.Range(-7f, 4f), 0f) * caveWidth;
         Take(Pick(theme.floaters), c, Quaternion.Euler(0f, Random.Range(-15f, 15f), 0f), 1f);
         glows.Add(new Vector4(c.x, c.y + 4f, c.z, 45f * theme.glowSize));
     }
@@ -478,7 +496,7 @@ public class CaveDirector : MonoBehaviour
             cap.GetComponent<Renderer>().sharedMaterial = rockMaterial;
             farCap = cap.transform;
             farCap.SetParent(transform);
-            farCap.localScale = Vector3.one * 80f;
+            farCap.localScale = Vector3.one * (80f * caveWidth);
         }
         farCap.position = end;
     }

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The ship's lamp for dark caves. It slowly fades, and flying close to glowing mushrooms charges it again.
-/// It never goes out completely. Caves without a beam in their theme do not use it.
+/// In the story it never goes out completely; the endless run sets a much weaker EmptyBeam. Caves without a beam in their theme do not use it.
 /// </summary>
 public class ShipLamp : MonoBehaviour
 {
@@ -54,11 +54,30 @@ public class ShipLamp : MonoBehaviour
     /// <summary>How many groups of mushrooms have charged the lamp this flight.</summary>
     public int Charges { get; private set; }
 
+    /// <summary>Points for one group of mushrooms.</summary>
+    public int Points => points;
+
+    /// <summary>How many times faster than normal the lamp fades.</summary>
+    public float Drain { get; set; } = 1f;
+
+    /// <summary>Replaces the weakest beam, as a part of the full range. Null keeps the normal one.</summary>
+    public float? EmptyBeam { get; set; }
+
+    /// <summary>Replaces how close the ship must pass a mushroom. Null keeps the normal distance.</summary>
+    public float? CloseReach { get; set; }
+
+    /// <summary>Gives back a part of the lamp, without the chime or points of a mushroom.</summary>
+    public void AddCharge(float amount)
+    {
+        Energy = Mathf.Min(1f, Energy + amount);
+        flash = Mathf.Max(flash, 0.5f);
+    }
+
     private static CaveTheme Theme => CaveDirector.Instance.Theme;
 
     private void Start()
     {
-        bool used = CaveDirector.Instance.IsChapter && Theme.beamRange > 0f;
+        bool used = (CaveDirector.Instance.IsChapter || CaveDirector.Instance.IsEndless) && Theme.beamRange > 0f;
         meter.SetActive(used);
         enabled = used;
         Shader.SetGlobalColor("_CaveBeamColor", Color.black);
@@ -82,8 +101,8 @@ public class ShipLamp : MonoBehaviour
 
         if (game.HasStarted && !game.IsGameOver && !game.IsChapterComplete)
         {
-            Energy = Mathf.Max(0f, Energy - Time.deltaTime / fadeTime);
-            int passed = CaveDirector.Instance.GlowsPassed(lastPosition.z, position, reach);
+            Energy = Mathf.Max(0f, Energy - Time.deltaTime * Drain / fadeTime);
+            int passed = CaveDirector.Instance.GlowsPassed(lastPosition.z, position, CloseReach ?? reach * CaveDirector.Instance.CaveWidth);
             for (int i = 0; i < passed; i++)
                 Charge();
         }
@@ -112,7 +131,7 @@ public class ShipLamp : MonoBehaviour
         float stutter = Energy < 0.25f && Mathf.PerlinNoise(Time.time * 9f, 0f) < 0.35f ? 0.55f : 1f;
         brightness = Mathf.MoveTowards(brightness, crashed ? 0f : stutter, Time.deltaTime * 6f);
 
-        float strength = Mathf.Lerp(weakest, 1f, Energy);
+        float strength = Mathf.Lerp(EmptyBeam ?? weakest, 1f, Energy);
         Vector3 direction = new Vector3(aim.x, aim.y, 1f).normalized;
         Vector3 from = position + nose;
         Shader.SetGlobalVector("_CaveBeamFrom", new Vector4(from.x, from.y, from.z, Theme.beamRange * strength));

@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class TitleScreen : MonoBehaviour
 {
     private const string SeenKey = "SeenPrologue";
+    private const string SeenControlsKey = "SeenControls";
 
     private enum Page { Title, Story, Controls, Flight }
 
@@ -17,6 +18,10 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private Camera view;
     [Tooltip("Everything only needed in flight: score, boost, signal and radio.")]
     [SerializeField] private GameObject[] flightUI;
+
+    [Header("Endless run")]
+    [SerializeField] private ChapterData endless;
+    [SerializeField] private Text bestText;
 
     [Header("Pages")]
     [SerializeField] private CanvasGroup titlePage;
@@ -42,6 +47,7 @@ public class TitleScreen : MonoBehaviour
 
     private Page page;
     private bool flyAfterPages;
+    private bool endlessAfterPages;
     private int pictureIndex;
     private float pictureTime;
     private float captionShown;
@@ -61,13 +67,29 @@ public class TitleScreen : MonoBehaviour
         chapterButton.SetActive(CaveDirector.Instance.FirstChapter.FurthestUnlocked().number > 1);
         chapterLabel.text = "CHAPTER " + playing.number + " :  " + playing.title;
 
+        bestText.text = EndlessRun.Best > 0 ? "BEST  " + EndlessRun.Best : "HOW FAR CAN YOU GET?";
+
         // After a restart the flight begins at once.
         bool started = GameManager.Instance.HasStarted;
         swing = started ? 1f : 0f;
         Open(started ? Page.Flight : Page.Title);
     }
 
-    /// <summary>Play button. The first time it leads through the story and controls.</summary>
+    /// <summary>Endless button. A new player only sees the controls first, not the whole story.</summary>
+    public void PlayEndless()
+    {
+        if (PlayerPrefs.GetInt(SeenKey, 0) == 0 && PlayerPrefs.GetInt(SeenControlsKey, 0) == 0)
+        {
+            endlessAfterPages = true;
+            Open(Page.Controls);
+            return;
+        }
+
+        ChapterData.Current = endless;
+        GameManager.Instance.RestartGame();
+    }
+
+    /// <summary>Story mode button. The first time it leads through the story and controls.</summary>
     public void Play()
     {
         flyAfterPages = true;
@@ -116,7 +138,10 @@ public class TitleScreen : MonoBehaviour
     /// <summary>Button on the controls page.</summary>
     public void LeaveControls()
     {
-        if (flyAfterPages)
+        PlayerPrefs.SetInt(SeenControlsKey, 1);
+        if (endlessAfterPages)
+            PlayEndless();
+        else if (flyAfterPages)
             Fly();
         else
             Open(Page.Title);
@@ -175,7 +200,7 @@ public class TitleScreen : MonoBehaviour
 
         bool confirm = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return);
         if (confirm && page == Page.Title)
-            Play();
+            PlayEndless();
         else if (confirm && page == Page.Story)
             NextPicture();
         else if (confirm && page == Page.Controls)

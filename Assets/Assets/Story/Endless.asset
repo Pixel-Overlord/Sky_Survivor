@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abc9e9778fb8613469056278ab068740, type: 3}
+  m_Name: Endless
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterData
+  number: 0
+  title: ENDLESS DARK
+  nextTitle: 
+  next: {fileID: 0}
+  endless: 1
+  theme: {fileID: 11400000, guid: 55dc71dc0a7455e4fac32d5030a8a684, type: 2}
+  tunnels: 34
+  startInside: 1
+  goal: {fileID: 0}
+  goalSpins: 1
+  hoverOffset: {x: -1.6, y: -2.2, z: -9}
+  pilotName: NOVA
+  coPilotName: KAI
+  shipName: SHIP
+  prologue: []
+  intro: []
+  during: []
+  beacon: []

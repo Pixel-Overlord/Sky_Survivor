@@ -8,8 +8,11 @@ public class GameOverScreen : MonoBehaviour
     [SerializeField] private Text scoreText;
     [SerializeField] private Text progressText;
     [SerializeField] private ScoreController score;
+    [SerializeField] private EndlessRun run;
     [Tooltip("Time to watch the crash before the screen appears.")]
     [SerializeField] private float delay = 1.1f;
+    [Tooltip("Shorter in the endless run, where the next try matters most.")]
+    [SerializeField] private float endlessDelay = 0.6f;
     [Tooltip("Hidden after a crash.")]
     [SerializeField] private GameObject[] flightUI;
 
@@ -27,7 +30,7 @@ public class GameOverScreen : MonoBehaviour
             return;
 
         time += Time.deltaTime;
-        if (time < delay)
+        if (time < (run.enabled ? endlessDelay : delay))
             return;
 
         if (!shown)
@@ -42,13 +45,19 @@ public class GameOverScreen : MonoBehaviour
     {
         shown = true;
         foreach (GameObject item in flightUI)
-            item.SetActive(false);
+            if (item != null)
+                item.SetActive(false);
 
         scoreText.text = "SCORE  " + score.Score;
         CaveDirector cave = CaveDirector.Instance;
         progressText.text = cave.IsChapter
             ? cave.Chapter.title + "  -  " + Mathf.FloorToInt(cave.Progress * 100f) + "% OF THE WAY"
             : "";
+        if (run.enabled)
+        {
+            scoreText.text += run.SaveBest() ? "     NEW BEST" : "     BEST  " + EndlessRun.Best;
+            progressText.text = run.Distance + " M     NEAR MISSES  " + run.NearMisses + "     COMBO  x" + run.BestCombo;
+        }
         screen.alpha = 0f;
         screen.gameObject.SetActive(true);
     }
@@ -57,5 +66,11 @@ public class GameOverScreen : MonoBehaviour
     public void TryAgain() => GameManager.Instance.RestartGame();
 
     /// <summary>Called by the Title button.</summary>
-    public void ToTitle() => GameManager.Instance.GoToTitle();
+    public void ToTitle()
+    {
+        // The title always shows the story's cave, never the endless run.
+        if (run.enabled)
+            ChapterData.Current = null;
+        GameManager.Instance.GoToTitle();
+    }
 }
