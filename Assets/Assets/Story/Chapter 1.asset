@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abc9e9778fb8613469056278ab068740, type: 3}
+  m_Name: Chapter 1
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterData
+  number: 1
+  title: CRYSTAL CAVE
+  nextTitle: THE DARK CAVE
+  next: {fileID: 11400000, guid: e203511cfb587634f99c0eb0b7ca872c, type: 2}
+  theme: {fileID: 11400000, guid: 440dd4131d3ddaa49a4e0eaee14b929a, type: 2}
+  tunnels: 34
+  startInside: 0
+  goal: {fileID: 8040439504863545383, guid: caebd4f6a28d0a44994a596f522aed0d, type: 3}
+  goalSpins: 1
+  hoverOffset: {x: -1.6, y: -2.2, z: -9}
+  pilotName: NOVA
+  coPilotName: KAI
+  shipName: SHIP
+  prologue:
+  - image: {fileID: 2800000, guid: 3c4816126b2a5994ea31c80c7dd200af, type: 3}
+    caption: '{pilot} and {copilot} flew together for six years, mapping worlds no one had ever seen.'
+  - image: {fileID: 2800000, guid: 8a26c1af206845242b59f5b399638b9c, type: 3}
+    caption: Then a strange signal called from inside a mountain. {copilot} took a second ship and flew in alone... and never came out.
+  - image: {fileID: 2800000, guid: c3651472ecabe2d4da3ac76ee063b0db, type: 3}
+    caption: For eleven days, {pilot} kept searching, with an empty seat in the back.
+  - image: {fileID: 2800000, guid: b45548c1fbf0ae746bf06556f6b4666a, type: 3}
+    caption: Today {copilot}'s distress beacon switched on, deep inside the cave. Someone has to follow it.
+  intro:
+  - speaker: 0
+    text: That's {copilot}'s distress signal. It's coming from inside the mountain.
+  - speaker: 0
+    text: Eleven days of silence, and now this. I'm going in.
+  during:
+  - progress: 0.22
+    line:
+      speaker: 2
+      text: Signal found. It gets stronger the deeper we go.
+  - progress: 0.5
+    line:
+      speaker: 0
+      text: Hold on, {copilot}. I kept your seat empty.
+  - progress: 0.78
+    line:
+      speaker: 2
+      text: Warning. These tunnels are not on the scan I made a minute ago.
+  beacon:
+  - speaker: 0
+    text: A beacon. It's {copilot}'s... but there's no ship.
+  - speaker: 1
+    text: If you hear this, turn back. The cave moves. It copied my signal, and...
+  - speaker: 2
+    text: Recording ends. New signal found. Deeper. No light ahead.
+  - speaker: 0
+    text: Then we go without light.

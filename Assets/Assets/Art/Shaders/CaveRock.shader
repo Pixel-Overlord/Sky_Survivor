@@ -24,6 +24,11 @@ Shader "SkySurvivor/CaveRock"
             float4 _CaveGlows[GLOWS];     // xyz position, w range (0 = unused)
             half4 _CaveGlowColor, _CaveAmbient, _CaveFogColor, _CaveExitColor, _CaveHazeColor;
             float4 _CaveHeadlight;          // xyz position, w range
+            float4 _CaveBeamFrom;           // ship lamp: xyz position, w range
+            float4 _CaveBeamDirection;
+            half4 _CaveBeamColor;           // black when the cave has no lamp
+            float4 _CaveBeacon;             // xyz position, w range
+            half4 _CaveBeaconColor;
             float4 _CaveBounds;             // x entry z, y exit z, z fog distance, w haze distance
 
             struct v2f
@@ -63,6 +68,14 @@ Shader "SkySurvivor/CaveRock"
                 half a = saturate(1 - dist / max(_CaveHeadlight.w, 0.01));
                 light += a * a * (0.25 + 0.75 * saturate(dot(n, d / max(dist, 0.01)))) * half3(0.42, 0.4, 0.36) * (1 - day);
 
+                // Bright core with a soft edge, so the lamp shows where the ship is heading.
+                float3 m = i.world - _CaveBeamFrom.xyz;
+                float md = max(length(m), 0.01);
+                half cone = dot(m / md, _CaveBeamDirection.xyz);
+                cone = smoothstep(0.89, 0.975, cone) * 0.6 + smoothstep(0.96, 0.995, cone) * 0.8;
+                half reach = saturate(1 - md / max(_CaveBeamFrom.w, 0.01));
+                light += _CaveBeamColor.rgb * (cone * reach * (0.35 + 0.65 * saturate(dot(n, -m / md))));
+
                 for (int k = 0; k < GLOWS; k++)
                 {
                     float3 g = _CaveGlows[k].xyz - i.world;
@@ -70,6 +83,11 @@ Shader "SkySurvivor/CaveRock"
                     half ga = saturate(1 - gd / max(_CaveGlows[k].w, 0.01));
                     light += _CaveGlowColor.rgb * (ga * ga * (0.35 + 0.65 * saturate(dot(n, g / max(gd, 0.01)))));
                 }
+
+                float3 b = _CaveBeacon.xyz - i.world;
+                float bd = length(b);
+                half ba = saturate(1 - bd / max(_CaveBeacon.w, 0.01));
+                light += _CaveBeaconColor.rgb * (ba * ba * (0.3 + 0.7 * saturate(dot(n, b / max(bd, 0.01)))));
 
                 half3 c = _Color.rgb * (i.color.rgb * i.color.rgb) * light;
 

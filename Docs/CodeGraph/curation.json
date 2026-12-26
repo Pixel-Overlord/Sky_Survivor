@@ -17,7 +17,7 @@
   "why": "Reading per frame means short key presses are not missed. Boost and dodge are ignored while paused."
  },
  "PlaneController.FixedUpdate": {
-  "what": "Ends a finished dodge and calls move() on every physics step until game over.",
+  "what": "Follows the autopilot if there is one. Otherwise ends a finished dodge and calls move(), until game over.",
   "why": "Its game-over check is what takes control away after a crash.",
   "gotcha": "Velocity is not reset on game over, so the ship can keep drifting after a crash."
  },
@@ -35,9 +35,8 @@
   "why": "Every gameplay script asks it whether the game is over. If it is missing from the scene, they throw null errors every frame."
  },
  "GameManager.Awake": {
-  "what": "Registers the singleton and hides the restart button.",
-  "why": "Runs before other scripts' Update, so GameManager.Instance is ready when they need it.",
-  "gotcha": "A duplicate destroys itself but still runs the line that hides the restart button."
+  "what": "Registers the singleton, hides the restart button and decides whether to show the title screen.",
+  "why": "Runs before every Start, so other scripts know at once whether the flight has begun."
  },
  "GameManager.IsGameOver": {
   "what": "Read-only flag that is true after the first deadly hit.",
@@ -54,18 +53,16 @@
  },
  "GameManager.TogglePause": {
   "what": "Flips the paused state. Pausing plays an animation and then freezes time; resuming restores time at once.",
-  "why": "The older instant freeze was replaced (cc72154, 2026-07-11) because frozen time would also have frozen the pause animation.",
-  "issue": "bug",
-  "gotcha": "BUG: pressing Space twice within 0.25 s resumes the game, but the earlier coroutine still runs and freezes time. The game then looks unpaused but is stuck until Space is pressed twice more. Stopping the coroutine on resume fixes it."
+  "why": "Resuming also cancels a freeze that has not happened yet. Before that fix, pressing Space twice quickly left the game stuck."
  },
  "GameManager.GameOverAction": {
   "what": "Waits 0.25 s for the pause animation to finish, then freezes time.",
   "why": "Lets the animation play before time stops.",
-  "gotcha": "Misleading name: it belongs to pausing, not to game over. See the bug on TogglePause."
+  "gotcha": "Misleading name: it belongs to pausing, not to game over."
  },
  "GameManager.RestartGame": {
-  "what": "Restores normal time and reloads the current scene.",
-  "why": "Called by the Restart button's OnClick in the City scene, so no code calls it. Without the time reset, a restart after a freeze would load a frozen game."
+  "what": "Reloads the scene and goes straight back into the flight.",
+  "why": "Called by the Restart and Replay buttons, so players do not see the title again after every crash."
  },
  "ScoreController": {
   "what": "Adds or removes one point per physics step and writes the total to the on-screen text.",
@@ -184,8 +181,8 @@
  },
  "CaveDirector": {
   "what": "Builds the cave from random pieces, decorates it, changes the lighting and recycles what the plane has passed.",
-  "why": "This is now the whole level. In endless mode the tunnel never ends and is always built 900 units ahead.",
-  "gotcha": "Untick Endless to alternate caves with the city, and switch the city objects back on."
+  "why": "This is the whole level. In Chapter mode it ends at the beacon after 34 tunnels.",
+  "gotcha": "Mode can be Chapter, Endless or WithCity. WithCity also needs the city objects switched back on."
  },
  "CaveDirector.InCave": {
   "what": "True while the plane is between the cave mouth and the exit.",
@@ -200,11 +197,11 @@
   "why": "Must run before BuildingSpawner.Start, so the first buildings already leave room for the cave."
  },
  "CaveDirector.OnDestroy": {
-  "what": "Puts the sky lighting back to normal.",
-  "why": "Without it, restarting from inside a cave could start the next game too dark."
+  "what": "Puts the sky light back and deletes the temporary materials.",
+  "why": "Leaves nothing behind after a reload."
  },
  "CaveDirector.PlanCave": {
-  "what": "Works out where the cave starts and ends. In endless mode the end is set out of reach.",
+  "what": "Works out where the cave starts and ends. In Chapter and Endless modes the daylight exit is set out of reach.",
   "why": "Building, lighting and scoring all use these two positions."
  },
  "CaveDirector.ApplyTheme": {
@@ -225,7 +222,7 @@
   "why": "Players need warning: the mountain fills the whole course, so missing the mouth means crashing."
  },
  "CaveDirector.BuildCave": {
-  "what": "Places the entrance, then tunnels one per frame. In endless mode it keeps going, waiting whenever the tunnel is far enough ahead.",
+  "what": "Places the entrance, then tunnels one per frame, waiting whenever the tunnel is far enough ahead. A chapter finishes with BuildFinale.",
   "why": "Spreading the work over frames avoids a stutter."
  },
  "CaveDirector.PickTunnel": {
@@ -238,7 +235,7 @@
  },
  "CaveDirector.Decorate": {
   "what": "Adds up to three rows of obstacles to a tunnel, with crystals on both walls before each.",
-  "why": "The difficulty control: the chance of each row rises by 10% every 12 tunnels, until every row has obstacles."
+  "why": "Turns an empty tunnel into a challenge. ObstacleChance decides how hard."
  },
  "CaveDirector.AddObstacleRow": {
   "what": "Places one of five patterns: ceiling spikes, floor spikes, one of each, a pillar, or a pair of ceiling spikes with a boulder.",
@@ -365,5 +362,497 @@
  "ShipVisual.SetFlame": {
   "what": "Scales one flame, or hides it when it is very short.",
   "why": "Hidden flames cost nothing to draw."
+ },
+ "GameManager.IsChapterComplete": {
+  "what": "True once the beacon is reached.",
+  "why": "Stops scoring, pausing and crashing, so nothing can interrupt the ending."
+ },
+ "GameManager.CompleteChapter": {
+  "what": "Marks the chapter as finished, unless the ship has already crashed.",
+  "why": "Called by ChapterManager as the ending begins."
+ },
+ "ScoreController.Score": {
+  "what": "The current score.",
+  "why": "The end screen shows it and saves the best one."
+ },
+ "PlaneController.FlyTo": {
+  "what": "Takes over the controls and glides the ship to a point, slowing to a hover.",
+  "why": "Lets the ending play without the player having to steer."
+ },
+ "CaveDirector.Streaming": {
+  "what": "True when the tunnel is built bit by bit ahead of the plane.",
+  "why": "Chapter and Endless share this; only the city mode builds a whole cave at once."
+ },
+ "CaveDirector.Beacon": {
+  "what": "The beacon at the end of the chapter. Empty until that part of the cave is built.",
+  "why": "ChapterManager checks it before starting the ending."
+ },
+ "CaveDirector.Progress": {
+  "what": "How far through the chapter the plane is, 0 to 1.",
+  "why": "Drives the signal strength and the timing of the story lines."
+ },
+ "CaveDirector.DistanceToBeacon": {
+  "what": "Distance left to the beacon.",
+  "why": "Decides when the ship takes over for the ending."
+ },
+ "CaveDirector.IsChapter": {
+  "what": "True in Chapter mode.",
+  "why": "Lets the story switch itself off in the other modes."
+ },
+ "CaveDirector.BeaconZ": {
+  "what": "Where the beacon stands along the course.",
+  "why": "Worked out in advance, so the signal is right before the beacon exists."
+ },
+ "CaveDirector.ObstacleChance": {
+  "what": "Chance that each row in a tunnel gets an obstacle.",
+  "why": "The difficulty curve. In a chapter it climbs from 40% to 100%."
+ },
+ "CaveDirector.BuildFinale": {
+  "what": "Ends the chapter with clear, darkening tunnels and the beacon.",
+  "why": "No obstacles here, because the ship is flying itself.",
+  "gotcha": "Must stay longer than the finaleDistance set on ChapterManager."
+ },
+ "ChapterData": {
+  "what": "Asset holding a chapter's names, title and all its story lines.",
+  "why": "Story text can be changed in the Inspector without code. New chapters need a new asset.",
+  "gotcha": "The names NOVA and KAI are placeholders."
+ },
+ "ChapterData.NameOf": {
+  "what": "Returns the display name of a speaker.",
+  "why": "Names are stored once, so changing one updates it everywhere."
+ },
+ "ChapterData.Fill": {
+  "what": "Replaces {pilot} and {copilot} in a line with their names.",
+  "why": "Keeps names out of the story text itself."
+ },
+ "RadioMessages": {
+  "what": "Shows story lines one at a time, typed out beside the speaker's name.",
+  "why": "The game's way of telling the story while the player keeps flying."
+ },
+ "RadioMessages.IsBusy": {
+  "what": "True while a line is showing or waiting.",
+  "why": "The end screen waits for the last line to finish."
+ },
+ "RadioMessages.Setup": {
+  "what": "Stores the chapter and hides the box.",
+  "why": "Needed before any line can show, because names come from the chapter."
+ },
+ "RadioMessages.Say": {
+  "what": "Adds a line to the queue.",
+  "why": "Lines never overlap, even when two are triggered close together."
+ },
+ "RadioMessages.Clear": {
+  "what": "Drops all lines not finished yet.",
+  "why": "Used on a crash, and so the beacon scene can start at once."
+ },
+ "RadioMessages.Update": {
+  "what": "Types out the current line, holds it long enough to read, then fades the box.",
+  "why": "Longer lines stay up longer."
+ },
+ "RadioMessages.StartLine": {
+  "what": "Starts the next line and sets the speaker's name and colour.",
+  "why": "Amber is the co-pilot, matching the amber used for crew items in the game."
+ },
+ "SignalMeter": {
+  "what": "The distress signal: bars that fill and a beep that speeds up near the beacon.",
+  "why": "Tells players they are getting closer to the goal."
+ },
+ "SignalMeter.Pulse": {
+  "what": "1 right after a beep, fading to 0.",
+  "why": "The beacon's light flashes in time with the beep."
+ },
+ "SignalMeter.Awake": {
+  "what": "Creates the beep sound.",
+  "why": "Done once, since it is reused for every beep."
+ },
+ "SignalMeter.Show": {
+  "what": "Updates the bars and plays the beep for a given strength.",
+  "why": "From one beep every 2.2 s at the start to one every 0.35 s at the beacon."
+ },
+ "SignalMeter.MakeBeep": {
+  "what": "Generates a short soft tone in code.",
+  "why": "Saves needing a sound file."
+ },
+ "ChapterManager": {
+  "what": "Runs the chapter: story lines, signal, the ending at the beacon and the end screen.",
+  "why": "Gives the game its goal. Without it the cave has a beacon but nothing happens there.",
+  "gotcha": "Switches itself off in Endless and WithCity modes."
+ },
+ "ChapterManager.Cave": {
+  "what": "Shortcut to the cave director.",
+  "why": "Everything here depends on how far the plane is through the cave."
+ },
+ "ChapterManager.BestKey": {
+  "what": "Name under which the best score is saved, one per chapter.",
+  "why": "Keeps each chapter's best score separate."
+ },
+ "ChapterManager.Start": {
+  "what": "Prepares the radio and end screen, or removes the signal and switches off when not in Chapter mode.",
+  "why": "The opening lines wait until the flight has started."
+ },
+ "ChapterManager.OnDestroy": {
+  "what": "Turns the beacon's light off.",
+  "why": "The light setting survives a scene reload, so a replay would otherwise start with it on."
+ },
+ "ChapterManager.Update": {
+  "what": "Updates the signal and beacon, plays timed lines, then starts the ending and the end screen.",
+  "why": "The chapter's timeline."
+ },
+ "ChapterManager.LightBeacon": {
+  "what": "Turns the beacon and pulses its amber light on the cave walls and ship.",
+  "why": "The visual payoff of the chapter."
+ },
+ "ChapterManager.StartFinale": {
+  "what": "Marks the chapter complete, hands the ship to the autopilot and plays the beacon lines.",
+  "why": "From here the player cannot crash."
+ },
+ "ChapterManager.ShowEndScreen": {
+  "what": "Saves the best score and progress, then shows the results.",
+  "why": "The saved progress can later unlock chapters and Endless mode."
+ },
+ "ChapterManager.Replay": {
+  "what": "Restarts the chapter.",
+  "why": "Called by the Replay button, so no code calls it."
+ },
+ "ChapterManager.Continue": {
+  "what": "Flies straight into the next chapter, or says COMING SOON if there is none.",
+  "why": "Links the chapters together."
+ },
+ "CaveDirector.CaveMode": {
+  "what": "The three ways the cave can run.",
+  "why": "Chosen in the Inspector on CaveDirector."
+ },
+ "CaveDirector.Chapter": {
+  "what": "The chapter being played.",
+  "why": "Gives the look, length and goal of the cave."
+ },
+ "CaveDirector.Endless": {
+  "what": "The cave never ends and there is no story.",
+  "why": "Kept as a bonus mode to unlock later."
+ },
+ "CaveDirector.WithCity": {
+  "what": "Caves alternate with stretches of the old city.",
+  "why": "Only works if the city objects are switched back on."
+ },
+ "ChapterData.Speaker": {
+  "what": "Who is talking in a story line.",
+  "why": "Sets the name and colour shown."
+ },
+ "ChapterData.Pilot": {
+  "what": "The player's character, shown in white.",
+  "why": "Placeholder name: NOVA."
+ },
+ "ChapterData.CoPilot": {
+  "what": "The lost co-pilot, shown in amber.",
+  "why": "Placeholder name: KAI. Heard only through recordings so far."
+ },
+ "ChapterData.Ship": {
+  "what": "The ship's computer, shown in cyan.",
+  "why": "Gives hints and warnings."
+ },
+ "ChapterData.Line": {
+  "what": "One story line: who says it and the text.",
+  "why": "The basic unit of all story text."
+ },
+ "ChapterData.TimedLine": {
+  "what": "A story line with the point in the chapter where it plays.",
+  "why": "Uses progress instead of time, so boosting does not put lines out of place."
+ },
+ "GameManager.HasStarted": {
+  "what": "False while the title, story or controls screens are open.",
+  "why": "The ship, score, pause key and story all wait for it."
+ },
+ "GameManager.StartFlight": {
+  "what": "Begins the flight.",
+  "why": "Called by TitleScreen once the camera is in place behind the ship."
+ },
+ "GameManager.GoToTitle": {
+  "what": "Reloads the scene and shows the title screen.",
+  "why": "Used by the Title button on the end screen."
+ },
+ "GameManager.reload": {
+  "what": "Restores normal time and reloads the scene, remembering whether to skip the title.",
+  "why": "Without the time reset, a restart after a pause would load a frozen game."
+ },
+ "ChapterData.Picture": {
+  "what": "One story picture and its caption.",
+  "why": "Used for the opening story."
+ },
+ "ChapterManager.ToTitle": {
+  "what": "Returns to the title screen.",
+  "why": "Called by the Title button on the end screen."
+ },
+ "TitleScreen": {
+  "what": "The opening: title, illustrated story and controls page, followed by the camera swing into the flight.",
+  "why": "Tells new players who they are, what they are looking for and how to fly.",
+  "gotcha": "Story and controls show by themselves only once. Delete the SeenPrologue player pref to see them again."
+ },
+ "TitleScreen.Page": {
+  "what": "The screens this script can show.",
+  "why": "Only one is open at a time."
+ },
+ "TitleScreen.Title": {
+  "what": "The title page with Play, Story and Controls.",
+  "why": "First thing players see."
+ },
+ "TitleScreen.Story": {
+  "what": "The illustrated story page.",
+  "why": "Pictures come from ChapterData; BlenderSource/build_story.py renders them."
+ },
+ "TitleScreen.Controls": {
+  "what": "The how to fly page.",
+  "why": "Shown before the first flight."
+ },
+ "TitleScreen.Flight": {
+  "what": "No page open: the game itself.",
+  "why": "Turns the score, boost, signal and radio on."
+ },
+ "TitleScreen.Start": {
+  "what": "Remembers the normal camera position and opens the title, or goes straight to flight after a restart.",
+  "why": "The camera has to return to exactly this position when the flight begins."
+ },
+ "TitleScreen.Play": {
+  "what": "Starts the game, through the story and controls the first time.",
+  "why": "Called by the Play button."
+ },
+ "TitleScreen.ShowStory": {
+  "what": "Opens the story from the title page.",
+  "why": "Called by the Story button. Returns to the title afterwards."
+ },
+ "TitleScreen.ShowControls": {
+  "what": "Opens the controls page from the title page.",
+  "why": "Called by the Controls button. Returns to the title afterwards."
+ },
+ "TitleScreen.NextPicture": {
+  "what": "Finishes the caption if it is still typing, otherwise shows the next picture.",
+  "why": "Stops impatient clicks from skipping text by accident."
+ },
+ "TitleScreen.LeaveStory": {
+  "what": "Leaves the story for the controls page, or for the title.",
+  "why": "Used by Skip, Escape and the last Next."
+ },
+ "TitleScreen.LeaveControls": {
+  "what": "Starts the flight, or returns to the title.",
+  "why": "Called by the Ready button."
+ },
+ "TitleScreen.Fly": {
+  "what": "Records that the story has been seen and starts the camera swing.",
+  "why": "Saving here means a player who quits halfway sees the story again."
+ },
+ "TitleScreen.OpenStory": {
+  "what": "Opens the story at the first picture.",
+  "why": "Skips itself if the chapter has no pictures."
+ },
+ "TitleScreen.ShowPicture": {
+  "what": "Loads one picture and its caption.",
+  "why": "Resets the fade and the typing effect."
+ },
+ "TitleScreen.Open": {
+  "what": "Switches page, and shows the flight display only once the flight has begun.",
+  "why": "Keeps the title screen free of score and meters."
+ },
+ "TitleScreen.Update": {
+  "what": "Fades the pages and handles the Space, Enter and Escape keys.",
+  "why": "Also clears the selected button, because Space would otherwise press it a second time."
+ },
+ "TitleScreen.UpdateStory": {
+  "what": "Fades in the picture, moves it slowly closer and types the caption.",
+  "why": "Gives still pictures some life."
+ },
+ "TitleScreen.Fade": {
+  "what": "Fades one page in or out, and only lets the visible page take clicks.",
+  "why": "Prevents clicks on a page that is fading away."
+ },
+ "TitleScreen.LateUpdate": {
+  "what": "Moves the camera: a gentle drift on the title, then a swing in behind the ship.",
+  "why": "Joins the title and the game without a cut or loading screen."
+ },
+ "TitleScreen.BeginFlight": {
+  "what": "Puts the camera exactly in place and starts the game.",
+  "why": "The ship only starts moving here, so the swing never costs the player time."
+ },
+ "ShipLamp": {
+  "what": "The headlight for dark caves. It fades over 12 seconds; flying close to mushrooms gives 30% back and 50 points.",
+  "why": "It is the main light and the main challenge of the Dark Cave.",
+  "gotcha": "Switched off in caves whose theme has a beam range of 0. It never fades below 45% of its range."
+ },
+ "ShipLamp.Theme": {
+  "what": "Shortcut to the look of the current cave.",
+  "why": "Holds the beam colour and range."
+ },
+ "ShipLamp.Energy": {
+  "what": "Lamp charge from 0 to 1.",
+  "why": "Sets how far the player can see."
+ },
+ "ShipLamp.Charges": {
+  "what": "How many groups of mushrooms were used this flight.",
+  "why": "Handy for testing and later rewards."
+ },
+ "ShipLamp.Start": {
+  "what": "Switches the lamp and its meter on only if this cave needs them.",
+  "why": "Keeps the Crystal Cave unchanged."
+ },
+ "ShipLamp.OnDestroy": {
+  "what": "Turns the beam off.",
+  "why": "Otherwise the light would stay on after leaving the cave."
+ },
+ "ShipLamp.LateUpdate": {
+  "what": "Fades the lamp, charges it from mushrooms just passed, then updates the beam and meter.",
+  "why": "The heartbeat of the lamp."
+ },
+ "ShipLamp.Charge": {
+  "what": "Adds charge and points, flashes and plays a chime.",
+  "why": "Rewards flying close to the walls."
+ },
+ "ShipLamp.UpdateBeam": {
+  "what": "Sends the beam position, direction and colour to the cave shader. It leans where the ship steers and stutters when weak.",
+  "why": "This is what lights the rock."
+ },
+ "ShipLamp.UpdateMeter": {
+  "what": "Shows the charge, from green to red.",
+  "why": "Tells the player when to look for mushrooms."
+ },
+ "ShipLamp.MakeBeam": {
+  "what": "Builds the see-through cone of light at the nose.",
+  "why": "Makes the light visibly come from the ship."
+ },
+ "ShipLamp.MakeChime": {
+  "what": "Creates the charging sound in code.",
+  "why": "No sound file needed."
+ },
+ "ShipCrash": {
+  "what": "Breaks the ship apart after a crash: flash, flying parts, sparks and camera shake.",
+  "why": "Before this the ship kept flying after game over."
+ },
+ "ShipCrash.Piece": {
+  "what": "One flying part or spark with its speed and spin.",
+  "why": "Keeps the crash free of extra physics objects."
+ },
+ "ShipCrash.LateUpdate": {
+  "what": "Waits for game over, then plays the crash.",
+  "why": "Runs the whole effect."
+ },
+ "ShipCrash.Break": {
+  "what": "Detaches the body and wings, hides the rest and creates the sparks and flash.",
+  "why": "Start of the crash."
+ },
+ "ShipCrash.Throw": {
+  "what": "Gives a part a random speed, mostly back towards the camera.",
+  "why": "Parts would otherwise vanish into the rock."
+ },
+ "ShipCrash.MakeGlow": {
+  "what": "Creates one glowing spark or flash.",
+  "why": "Shared by both."
+ },
+ "ShipCrash.MovePieces": {
+  "what": "Moves, drops and spins the parts.",
+  "why": "Simple motion instead of physics."
+ },
+ "ShipCrash.UpdateFire": {
+  "what": "Fades the flash and lights the cave with the blast.",
+  "why": "Borrows the beacon light, which is unused after a crash."
+ },
+ "ShipCrash.Tint": {
+  "what": "Sets the colour of one glow.",
+  "why": "Small helper."
+ },
+ "GameOverScreen": {
+  "what": "The screen after a crash: score, how far you got, Try Again and Title.",
+  "why": "Replaces the old dark text and tiny button.",
+  "gotcha": "The old GameOver and Restart objects are still in the scene, switched off."
+ },
+ "GameOverScreen.Start": {
+  "what": "Hides the screen.",
+  "why": "It must only show after a crash."
+ },
+ "GameOverScreen.Update": {
+  "what": "Waits for the crash to play, fades in, and restarts on Space or Enter.",
+  "why": "Quick retries keep the game fun."
+ },
+ "GameOverScreen.Show": {
+  "what": "Fills in the score and progress and hides the flight display.",
+  "why": "Runs once per crash."
+ },
+ "GameOverScreen.TryAgain": {
+  "what": "Restarts the same chapter.",
+  "why": "Linked to the Try Again button."
+ },
+ "GameOverScreen.ToTitle": {
+  "what": "Goes back to the title.",
+  "why": "Linked to the Title button."
+ },
+ "FallingSpike": {
+  "what": "A ceiling spike that shakes, then drops and sticks in the floor.",
+  "why": "The moving danger of the Dark Cave.",
+  "gotcha": "Spikes are reused, so CaveDirector switches this off before using one as a normal spike."
+ },
+ "FallingSpike.Arm": {
+  "what": "Prepares the drop: when to start and where to land.",
+  "why": "Called when the spike is placed."
+ },
+ "FallingSpike.Update": {
+  "what": "Shakes for half a second, then falls.",
+  "why": "Gives the player a warning before the drop."
+ },
+ "CavePiece.FindFloor": {
+  "what": "Finds the floor below a point on the ceiling.",
+  "why": "Tells falling spikes where to land."
+ },
+ "CaveDirector.FirstChapter": {
+  "what": "The chapter the search for open chapters starts from.",
+  "why": "The title uses it to list open chapters."
+ },
+ "CaveDirector.Theme": {
+  "what": "The look of the current cave.",
+  "why": "The lamp reads its beam settings here."
+ },
+ "CaveDirector.StartInside": {
+  "what": "True when a chapter begins deep in the cave.",
+  "why": "Chapter 2 carries on where Chapter 1 ended."
+ },
+ "CaveDirector.Copy": {
+  "what": "Makes a temporary copy of a material.",
+  "why": "Colours can change without altering the saved files."
+ },
+ "CaveDirector.Create": {
+  "what": "Makes a new object that uses the temporary materials.",
+  "why": "Every cave object goes through here."
+ },
+ "CaveDirector.MakeFalling": {
+  "what": "Turns a ceiling spike into a falling one.",
+  "why": "Used for about half the spikes in the Dark Cave."
+ },
+ "CaveDirector.AddFloater": {
+  "what": "Places a floating rock with mushrooms on top.",
+  "why": "A danger and a lamp charge in one.",
+  "gotcha": "Only for themes with floaters; the obstacle choice must not pick it otherwise."
+ },
+ "CaveDirector.GlowsPassed": {
+  "what": "Counts the mushrooms the ship has just flown close to.",
+  "why": "Lets the lamp charge once per group."
+ },
+ "ScoreController.AddPoints": {
+  "what": "Adds a bonus to the score.",
+  "why": "Used for charging the lamp."
+ },
+ "ChapterData.Current": {
+  "what": "The chapter being played, kept between scene reloads.",
+  "why": "Continue and the title use it to change chapter."
+ },
+ "ChapterData.IsUnlocked": {
+  "what": "True once the chapter before is finished.",
+  "why": "Stops players skipping ahead."
+ },
+ "ChapterData.FurthestUnlocked": {
+  "what": "Finds the last open chapter.",
+  "why": "The game opens on it."
+ },
+ "ChapterData.ForgetCurrent": {
+  "what": "Clears the current chapter when play mode starts.",
+  "why": "Unity can start without reloading scripts, which would keep the old one."
+ },
+ "TitleScreen.ChangeChapter": {
+  "what": "Switches to the next open chapter, or back to the first.",
+  "why": "Shown once Chapter 2 is open."
  }
 }

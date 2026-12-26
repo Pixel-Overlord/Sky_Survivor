@@ -30,4 +30,10 @@ public class CavePiece : MonoBehaviour
         Ray ray = new Ray(CenterAt(t), new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0f));
         return wall.Raycast(ray, out hit, 200f);
     }
+
+    /// <summary>Finds the floor straight below a point on the ceiling.</summary>
+    public bool FindFloor(Vector3 ceiling, out RaycastHit hit)
+    {
+        return wall.Raycast(new Ray(ceiling + Vector3.down * 2f, Vector3.down), out hit, 200f);
+    }
 }

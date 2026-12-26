@@ -13,6 +13,11 @@ public class ScoreController : MonoBehaviour
 
     private int score = 0;
 
+    public int Score => score;
+
+    /// <summary>Adds a bonus. It shows up with the next score update.</summary>
+    public void AddPoints(int points) => score += points;
+
     private static bool InCave => CaveDirector.Instance != null && CaveDirector.Instance.InCave;
 
     // Start is called before the first frame update
@@ -39,7 +44,7 @@ public class ScoreController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (GameManager.Instance.IsGameOver)
+        if (GameManager.Instance.IsGameOver || GameManager.Instance.IsChapterComplete || !GameManager.Instance.HasStarted)
             return;
 
         scoreUpdate();
