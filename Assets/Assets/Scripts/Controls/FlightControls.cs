@@ -53,7 +53,11 @@ public class FlightControls : MonoBehaviour
 
         // Phones run at 30 frames a second unless asked, which makes steering feel late.
         if (Application.isMobilePlatform)
+        {
             Application.targetFrameRate = 60;
+            // The screen must not dim while a thumb rests still on it.
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        }
 
         ControlStyle usual = HasKeyboard ? ControlStyle.Keyboard : ControlStyle.Gestures;
         ControlStyle saved = (ControlStyle)PlayerPrefs.GetInt(StyleKey, (int)usual);

@@ -49,6 +49,7 @@ public class EndlessRun : MonoBehaviour
     private float comboLeft;
     private float punch;
     private int lastCharges;
+    private int shownDistance = -1;
 
     public static int Best => PlayerPrefs.GetInt(BestKey, 0);
 
@@ -87,7 +88,11 @@ public class EndlessRun : MonoBehaviour
 
         float metres = Mathf.Max(0f, plane.transform.position.z - startZ);
         Distance = (int)metres;
-        distanceText.text = Distance + " M";
+        if (Distance != shownDistance)
+        {
+            shownDistance = Distance;
+            distanceText.text = Distance + " M";
+        }
 
         Depth = Mathf.Clamp01(metres / fullDepth);
         plane.SpeedScale = Mathf.Lerp(1f, topSpeed, Depth);

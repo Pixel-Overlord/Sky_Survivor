@@ -12,7 +12,7 @@ mode. The goal is a game that earns money, built with AI help.
 3. `Docs/CodeGraph/index.html` maps the scripts; it is updated by hand and may lag behind.
 
 **Current stage (2026-12-26):** Chapters 1 (Crystal Cave) and 2 (Dark Cave), opening screens, touch
-controls, the endless run (`Scripts/Run`), music and sounds are on `main`. Next: test it on 10 strangers, and go on only if at least 6 restart three or
+controls, the endless run (`Scripts/Run`), music and sounds are on `main`. Android settings are prepared (IL2CPP, ARM64, API 36, app bundle, icon; not yet built or tried on a phone). Next: test it on 10 strangers, and go on only if at least 6 restart three or
 more times unasked. The Water Cave waits until then. Update this paragraph when a step is finished.
 
 ## Where things are
