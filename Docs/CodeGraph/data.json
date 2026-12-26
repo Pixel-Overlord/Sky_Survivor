@@ -7,7 +7,7 @@
    "line": "L12",
    "layer": 5,
    "in": 1,
-   "out": 48
+   "out": 50
   },
   {
    "id": "CaveDirector.CaveMode",
@@ -22,7 +22,7 @@
    "id": "CaveDirector.Chapter",
    "label": "CaveDirector.Chapter",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L79",
+   "line": "L87",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -58,7 +58,7 @@
    "id": "CaveDirector.Streaming",
    "label": "CaveDirector.Streaming",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L76",
+   "line": "L84",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -67,7 +67,7 @@
    "id": "CaveDirector.FirstChapter",
    "label": "CaveDirector.FirstChapter",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L80",
+   "line": "L88",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -76,16 +76,25 @@
    "id": "CaveDirector.Theme",
    "label": "CaveDirector.Theme",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L81",
+   "line": "L89",
    "layer": 5,
    "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.CaveWidth",
+   "label": "CaveDirector.CaveWidth",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L90",
+   "layer": 5,
+   "in": 2,
    "out": 0
   },
   {
    "id": "CaveDirector.Beacon",
    "label": "CaveDirector.Beacon",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L84",
+   "line": "L93",
    "layer": 5,
    "in": 4,
    "out": 0
@@ -94,7 +103,7 @@
    "id": "CaveDirector.Progress",
    "label": "CaveDirector.Progress",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L87",
+   "line": "L96",
    "layer": 5,
    "in": 3,
    "out": 0
@@ -103,7 +112,7 @@
    "id": "CaveDirector.DistanceToBeacon",
    "label": "CaveDirector.DistanceToBeacon",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L88",
+   "line": "L97",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -112,16 +121,25 @@
    "id": "CaveDirector.IsChapter",
    "label": "CaveDirector.IsChapter",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L89",
+   "line": "L98",
    "layer": 5,
    "in": 4,
+   "out": 0
+  },
+  {
+   "id": "CaveDirector.IsEndless",
+   "label": "CaveDirector.IsEndless",
+   "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
+   "line": "L99",
+   "layer": 5,
+   "in": 3,
    "out": 0
   },
   {
    "id": "CaveDirector.BeaconZ",
    "label": "CaveDirector.BeaconZ",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L91",
+   "line": "L101",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -130,7 +148,7 @@
    "id": "CaveDirector.InCave",
    "label": "CaveDirector.InCave",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L96",
+   "line": "L106",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -139,7 +157,7 @@
    "id": "CaveDirector.ScoreMultiplier",
    "label": "CaveDirector.ScoreMultiplier",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L97",
+   "line": "L107",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -148,7 +166,7 @@
    "id": "CaveDirector.StartInside",
    "label": "CaveDirector.StartInside",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L99",
+   "line": "L109",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -157,7 +175,7 @@
    "id": "CaveDirector.PlaneZ",
    "label": "CaveDirector.PlaneZ",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L100",
+   "line": "L110",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -166,7 +184,7 @@
    "id": "CaveDirector.Awake",
    "label": "CaveDirector.Awake",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L102",
+   "line": "L112",
    "layer": 5,
    "in": 1,
    "out": 4
@@ -175,7 +193,7 @@
    "id": "CaveDirector.OnDestroy",
    "label": "CaveDirector.OnDestroy",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L124",
+   "line": "L136",
    "layer": 5,
    "in": 1,
    "out": 0
@@ -184,7 +202,7 @@
    "id": "CaveDirector.Copy",
    "label": "CaveDirector.Copy",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L132",
+   "line": "L144",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -193,7 +211,7 @@
    "id": "CaveDirector.Create",
    "label": "CaveDirector.Create",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L139",
+   "line": "L151",
    "layer": 5,
    "in": 3,
    "out": 0
@@ -202,7 +220,7 @@
    "id": "CaveDirector.PlanCave",
    "label": "CaveDirector.PlanCave",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L148",
+   "line": "L160",
    "layer": 5,
    "in": 3,
    "out": 1
@@ -211,7 +229,7 @@
    "id": "CaveDirector.ApplyTheme",
    "label": "CaveDirector.ApplyTheme",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L158",
+   "line": "L170",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -220,7 +238,7 @@
    "id": "CaveDirector.Update",
    "label": "CaveDirector.Update",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L172",
+   "line": "L184",
    "layer": 5,
    "in": 1,
    "out": 6
@@ -229,7 +247,7 @@
    "id": "CaveDirector.UpdateAtmosphere",
    "label": "CaveDirector.UpdateAtmosphere",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L202",
+   "line": "L214",
    "layer": 5,
    "in": 2,
    "out": 1
@@ -238,7 +256,7 @@
    "id": "CaveDirector.UpdateMessage",
    "label": "CaveDirector.UpdateMessage",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L222",
+   "line": "L234",
    "layer": 5,
    "in": 2,
    "out": 2
@@ -247,7 +265,7 @@
    "id": "CaveDirector.BuildCave",
    "label": "CaveDirector.BuildCave",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L244",
+   "line": "L257",
    "layer": 5,
    "in": 2,
    "out": 7
@@ -256,7 +274,7 @@
    "id": "CaveDirector.ObstacleChance",
    "label": "CaveDirector.ObstacleChance",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L289",
+   "line": "L303",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -265,7 +283,7 @@
    "id": "CaveDirector.BuildFinale",
    "label": "CaveDirector.BuildFinale",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L300",
+   "line": "L314",
    "layer": 5,
    "in": 2,
    "out": 5
@@ -274,7 +292,7 @@
    "id": "CaveDirector.PickTunnel",
    "label": "CaveDirector.PickTunnel",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L320",
+   "line": "L334",
    "layer": 5,
    "in": 2,
    "out": 1
@@ -283,16 +301,16 @@
    "id": "CaveDirector.PlacePiece",
    "label": "CaveDirector.PlacePiece",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L336",
+   "line": "L350",
    "layer": 5,
    "in": 3,
-   "out": 2
+   "out": 4
   },
   {
    "id": "CaveDirector.Decorate",
    "label": "CaveDirector.Decorate",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L345",
+   "line": "L360",
    "layer": 5,
    "in": 2,
    "out": 3
@@ -301,7 +319,7 @@
    "id": "CaveDirector.AddObstacleRow",
    "label": "CaveDirector.AddObstacleRow",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L367",
+   "line": "L383",
    "layer": 5,
    "in": 2,
    "out": 6
@@ -310,7 +328,7 @@
    "id": "CaveDirector.AddSpike",
    "label": "CaveDirector.AddSpike",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L398",
+   "line": "L415",
    "layer": 5,
    "in": 2,
    "out": 5
@@ -319,16 +337,16 @@
    "id": "CaveDirector.MakeFalling",
    "label": "CaveDirector.MakeFalling",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L414",
+   "line": "L431",
    "layer": 5,
    "in": 2,
-   "out": 4
+   "out": 5
   },
   {
    "id": "CaveDirector.AddFloater",
    "label": "CaveDirector.AddFloater",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L426",
+   "line": "L444",
    "layer": 5,
    "in": 2,
    "out": 4
@@ -337,7 +355,7 @@
    "id": "CaveDirector.AddCrystal",
    "label": "CaveDirector.AddCrystal",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L433",
+   "line": "L451",
    "layer": 5,
    "in": 4,
    "out": 4
@@ -346,7 +364,7 @@
    "id": "CaveDirector.GlowsPassed",
    "label": "CaveDirector.GlowsPassed",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L445",
+   "line": "L463",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -355,7 +373,7 @@
    "id": "CaveDirector.Pick",
    "label": "CaveDirector.Pick",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L454",
+   "line": "L472",
    "layer": 5,
    "in": 5,
    "out": 0
@@ -364,7 +382,7 @@
    "id": "CaveDirector.Take",
    "label": "CaveDirector.Take",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L456",
+   "line": "L474",
    "layer": 5,
    "in": 6,
    "out": 1
@@ -373,7 +391,7 @@
    "id": "CaveDirector.MoveFarCap",
    "label": "CaveDirector.MoveFarCap",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L472",
+   "line": "L490",
    "layer": 5,
    "in": 3,
    "out": 0
@@ -382,7 +400,7 @@
    "id": "CaveDirector.ReleaseBehind",
    "label": "CaveDirector.ReleaseBehind",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L486",
+   "line": "L504",
    "layer": 5,
    "in": 2,
    "out": 1
@@ -391,7 +409,7 @@
    "id": "CaveDirector.ReleaseAll",
    "label": "CaveDirector.ReleaseAll",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L504",
+   "line": "L522",
    "layer": 5,
    "in": 2,
    "out": 1
@@ -400,7 +418,7 @@
    "id": "CaveDirector.Release",
    "label": "CaveDirector.Release",
    "file": "Assets/Assets/Scripts/Cave/CaveDirector.cs",
-   "line": "L512",
+   "line": "L530",
    "layer": 5,
    "in": 3,
    "out": 0
@@ -412,22 +430,49 @@
    "line": "L4",
    "layer": 5,
    "in": 10,
-   "out": 4
+   "out": 7
+  },
+  {
+   "id": "CavePiece.Width",
+   "label": "CavePiece.Width",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L12",
+   "layer": 5,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CavePiece.EndPoint",
+   "label": "CavePiece.EndPoint",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L13",
+   "layer": 5,
+   "in": 2,
+   "out": 0
   },
   {
    "id": "CavePiece.Awake",
    "label": "CavePiece.Awake",
    "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
-   "line": "L14",
+   "line": "L17",
    "layer": 5,
    "in": 1,
+   "out": 0
+  },
+  {
+   "id": "CavePiece.Widen",
+   "label": "CavePiece.Widen",
+   "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
+   "line": "L22",
+   "layer": 5,
+   "in": 2,
    "out": 0
   },
   {
    "id": "CavePiece.CenterAt",
    "label": "CavePiece.CenterAt",
    "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
-   "line": "L20",
+   "line": "L29",
    "layer": 5,
    "in": 5,
    "out": 0
@@ -436,7 +481,7 @@
    "id": "CavePiece.FindWall",
    "label": "CavePiece.FindWall",
    "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
-   "line": "L27",
+   "line": "L36",
    "layer": 5,
    "in": 3,
    "out": 1
@@ -445,7 +490,7 @@
    "id": "CavePiece.FindFloor",
    "label": "CavePiece.FindFloor",
    "file": "Assets/Assets/Scripts/Cave/CavePiece.cs",
-   "line": "L35",
+   "line": "L44",
    "layer": 5,
    "in": 2,
    "out": 0
@@ -523,13 +568,382 @@
    "out": 0
   },
   {
+   "id": "ButtonLayout",
+   "label": "ButtonLayout",
+   "file": "Assets/Assets/Scripts/Controls/ButtonLayout.cs",
+   "line": "L6",
+   "layer": 8,
+   "in": 1,
+   "out": 6
+  },
+  {
+   "id": "ButtonLayout.Awake",
+   "label": "ButtonLayout.Awake",
+   "file": "Assets/Assets/Scripts/Controls/ButtonLayout.cs",
+   "line": "L29",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "ButtonLayout.Read",
+   "label": "ButtonLayout.Read",
+   "file": "Assets/Assets/Scripts/Controls/ButtonLayout.cs",
+   "line": "L34",
+   "layer": 8,
+   "in": 1,
+   "out": 5
+  },
+  {
+   "id": "ButtonLayout.Touches",
+   "label": "ButtonLayout.Touches",
+   "file": "Assets/Assets/Scripts/Controls/ButtonLayout.cs",
+   "line": "L68",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ButtonLayout.Draw",
+   "label": "ButtonLayout.Draw",
+   "file": "Assets/Assets/Scripts/Controls/ButtonLayout.cs",
+   "line": "L74",
+   "layer": 8,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "ControlsPage",
+   "label": "ControlsPage",
+   "file": "Assets/Assets/Scripts/Controls/ControlsPage.cs",
+   "line": "L5",
+   "layer": 8,
+   "in": 0,
+   "out": 4
+  },
+  {
+   "id": "ControlsPage.OnEnable",
+   "label": "ControlsPage.OnEnable",
+   "file": "Assets/Assets/Scripts/Controls/ControlsPage.cs",
+   "line": "L17",
+   "layer": 8,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "ControlsPage.Choose",
+   "label": "ControlsPage.Choose",
+   "file": "Assets/Assets/Scripts/Controls/ControlsPage.cs",
+   "line": "L24",
+   "layer": 8,
+   "in": 1,
+   "out": 2
+  },
+  {
+   "id": "ControlsPage.Show",
+   "label": "ControlsPage.Show",
+   "file": "Assets/Assets/Scripts/Controls/ControlsPage.cs",
+   "line": "L30",
+   "layer": 8,
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "FlightControls.ControlStyle",
+   "label": "FlightControls.ControlStyle",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L6",
+   "layer": 8,
+   "in": 3,
+   "out": 3
+  },
+  {
+   "id": "FlightControls.Keyboard",
+   "label": "FlightControls.Keyboard",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L6",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.Gestures",
+   "label": "FlightControls.Gestures",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L6",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.Buttons",
+   "label": "FlightControls.Buttons",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L6",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightControls",
+   "label": "FlightControls",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L12",
+   "layer": 8,
+   "in": 2,
+   "out": 18
+  },
+  {
+   "id": "FlightControls.TestFingers",
+   "label": "FlightControls.TestFingers",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L31",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.Style",
+   "label": "FlightControls.Style",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L33",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.HasKeyboard",
+   "label": "FlightControls.HasKeyboard",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L36",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.Steer",
+   "label": "FlightControls.Steer",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L38",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.BoostHeld",
+   "label": "FlightControls.BoostHeld",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L39",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.BoostPressed",
+   "label": "FlightControls.BoostPressed",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L40",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.Dodge",
+   "label": "FlightControls.Dodge",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L43",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightControls.Awake",
+   "label": "FlightControls.Awake",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L50",
+   "layer": 8,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "FlightControls.Update",
+   "label": "FlightControls.Update",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L63",
+   "layer": 8,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "FlightControls.Choose",
+   "label": "FlightControls.Choose",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L71",
+   "layer": 8,
+   "in": 2,
+   "out": 2
+  },
+  {
+   "id": "FlightControls.Apply",
+   "label": "FlightControls.Apply",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L78",
+   "layer": 8,
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "FlightControls.Read",
+   "label": "FlightControls.Read",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L97",
+   "layer": 8,
+   "in": 2,
+   "out": 2
+  },
+  {
+   "id": "FlightControls.GatherFingers",
+   "label": "FlightControls.GatherFingers",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L125",
+   "layer": 8,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "FlightControls.Pause",
+   "label": "FlightControls.Pause",
+   "file": "Assets/Assets/Scripts/Controls/FlightControls.cs",
+   "line": "L158",
+   "layer": 8,
+   "in": 1,
+   "out": 1
+  },
+  {
+   "id": "GestureLayout",
+   "label": "GestureLayout",
+   "file": "Assets/Assets/Scripts/Controls/GestureLayout.cs",
+   "line": "L8",
+   "layer": 8,
+   "in": 1,
+   "out": 4
+  },
+  {
+   "id": "GestureLayout.Read",
+   "label": "GestureLayout.Read",
+   "file": "Assets/Assets/Scripts/Controls/GestureLayout.cs",
+   "line": "L28",
+   "layer": 8,
+   "in": 1,
+   "out": 5
+  },
+  {
+   "id": "GestureLayout.ReadAction",
+   "label": "GestureLayout.ReadAction",
+   "file": "Assets/Assets/Scripts/Controls/GestureLayout.cs",
+   "line": "L63",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "GestureLayout.Mark",
+   "label": "GestureLayout.Mark",
+   "file": "Assets/Assets/Scripts/Controls/GestureLayout.cs",
+   "line": "L90",
+   "layer": 8,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "TouchLayout.Finger",
+   "label": "TouchLayout.Finger",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L10",
+   "layer": 8,
+   "in": 7,
+   "out": 1
+  },
+  {
+   "id": "TouchLayout",
+   "label": "TouchLayout",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L18",
+   "layer": 8,
+   "in": 2,
+   "out": 7
+  },
+  {
+   "id": "TouchLayout.Steer",
+   "label": "TouchLayout.Steer",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L28",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "TouchLayout.BoostHeld",
+   "label": "TouchLayout.BoostHeld",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L29",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "TouchLayout.Dodge",
+   "label": "TouchLayout.Dodge",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L32",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "TouchLayout.Scale",
+   "label": "TouchLayout.Scale",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L35",
+   "layer": 8,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "TouchLayout.Read",
+   "label": "TouchLayout.Read",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L37",
+   "layer": 8,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "TouchLayout.Find",
+   "label": "TouchLayout.Find",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L39",
+   "layer": 8,
+   "in": 3,
+   "out": 1
+  },
+  {
+   "id": "TouchLayout.ReadStick",
+   "label": "TouchLayout.ReadStick",
+   "file": "Assets/Assets/Scripts/Controls/TouchLayout.cs",
+   "line": "L55",
+   "layer": 8,
+   "in": 3,
+   "out": 0
+  },
+  {
    "id": "GameManager",
    "label": "GameManager",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
    "line": "L5",
    "layer": 2,
    "in": 0,
-   "out": 13
+   "out": 14
   },
   {
    "id": "GameManager.Awake",
@@ -546,23 +960,32 @@
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
    "line": "L26",
    "layer": 2,
-   "in": 13,
+   "in": 16,
+   "out": 0
+  },
+  {
+   "id": "GameManager.IsPaused",
+   "label": "GameManager.IsPaused",
+   "file": "Assets/Assets/Scripts/Core/GameManager.cs",
+   "line": "L27",
+   "layer": 2,
+   "in": 2,
    "out": 0
   },
   {
    "id": "GameManager.HasStarted",
    "label": "GameManager.HasStarted",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L32",
+   "line": "L33",
    "layer": 2,
-   "in": 10,
+   "in": 12,
    "out": 0
   },
   {
    "id": "GameManager.StartFlight",
    "label": "GameManager.StartFlight",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L34",
+   "line": "L35",
    "layer": 2,
    "in": 2,
    "out": 0
@@ -571,7 +994,7 @@
    "id": "GameManager.GoToTitle",
    "label": "GameManager.GoToTitle",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L40",
+   "line": "L41",
    "layer": 2,
    "in": 4,
    "out": 1
@@ -580,7 +1003,7 @@
    "id": "GameManager.IsChapterComplete",
    "label": "GameManager.IsChapterComplete",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L46",
+   "line": "L47",
    "layer": 2,
    "in": 3,
    "out": 0
@@ -589,7 +1012,7 @@
    "id": "GameManager.CompleteChapter",
    "label": "GameManager.CompleteChapter",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L48",
+   "line": "L49",
    "layer": 2,
    "in": 2,
    "out": 0
@@ -598,7 +1021,7 @@
    "id": "GameManager.Update",
    "label": "GameManager.Update",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L54",
+   "line": "L55",
    "layer": 2,
    "in": 1,
    "out": 1
@@ -607,7 +1030,7 @@
    "id": "GameManager.GameOver",
    "label": "GameManager.GameOver",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L65",
+   "line": "L64",
    "layer": 2,
    "in": 2,
    "out": 0
@@ -616,16 +1039,16 @@
    "id": "GameManager.TogglePause",
    "label": "GameManager.TogglePause",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L74",
+   "line": "L73",
    "layer": 2,
-   "in": 2,
+   "in": 3,
    "out": 1
   },
   {
    "id": "GameManager.GameOverAction",
    "label": "GameManager.GameOverAction",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L95",
+   "line": "L97",
    "layer": 2,
    "in": 2,
    "out": 0
@@ -634,16 +1057,16 @@
    "id": "GameManager.RestartGame",
    "label": "GameManager.RestartGame",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L101",
+   "line": "L103",
    "layer": 2,
-   "in": 5,
+   "in": 6,
    "out": 1
   },
   {
    "id": "GameManager.reload",
    "label": "GameManager.reload",
    "file": "Assets/Assets/Scripts/Core/GameManager.cs",
-   "line": "L106",
+   "line": "L108",
    "layer": 2,
    "in": 3,
    "out": 0
@@ -655,13 +1078,13 @@
    "line": "L5",
    "layer": 2,
    "in": 0,
-   "out": 6
+   "out": 7
   },
   {
    "id": "GameOverScreen.Start",
    "label": "GameOverScreen.Start",
    "file": "Assets/Assets/Scripts/Core/GameOverScreen.cs",
-   "line": "L19",
+   "line": "L22",
    "layer": 2,
    "in": 1,
    "out": 0
@@ -670,7 +1093,7 @@
    "id": "GameOverScreen.Update",
    "label": "GameOverScreen.Update",
    "file": "Assets/Assets/Scripts/Core/GameOverScreen.cs",
-   "line": "L24",
+   "line": "L27",
    "layer": 2,
    "in": 1,
    "out": 3
@@ -679,16 +1102,16 @@
    "id": "GameOverScreen.Show",
    "label": "GameOverScreen.Show",
    "file": "Assets/Assets/Scripts/Core/GameOverScreen.cs",
-   "line": "L41",
+   "line": "L44",
    "layer": 2,
    "in": 2,
-   "out": 3
+   "out": 8
   },
   {
    "id": "GameOverScreen.TryAgain",
    "label": "GameOverScreen.TryAgain",
    "file": "Assets/Assets/Scripts/Core/GameOverScreen.cs",
-   "line": "L57",
+   "line": "L66",
    "layer": 2,
    "in": 1,
    "out": 1
@@ -697,7 +1120,7 @@
    "id": "GameOverScreen.ToTitle",
    "label": "GameOverScreen.ToTitle",
    "file": "Assets/Assets/Scripts/Core/GameOverScreen.cs",
-   "line": "L60",
+   "line": "L69",
    "layer": 2,
    "in": 1,
    "out": 1
@@ -834,14 +1257,41 @@
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
    "line": "L3",
    "layer": 1,
-   "in": 5,
-   "out": 14
+   "in": 8,
+   "out": 18
   },
   {
    "id": "PlaneController.SteerScale",
    "label": "PlaneController.SteerScale",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L29",
+   "line": "L31",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.SpeedScale",
+   "label": "PlaneController.SpeedScale",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L34",
+   "layer": 1,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.RunSteering",
+   "label": "PlaneController.RunSteering",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L37",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "PlaneController.TopSpeed",
+   "label": "PlaneController.TopSpeed",
+   "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
+   "line": "L40",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -850,25 +1300,25 @@
    "id": "PlaneController.BoostEnergy",
    "label": "PlaneController.BoostEnergy",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L32",
+   "line": "L43",
    "layer": 1,
-   "in": 2,
+   "in": 3,
    "out": 0
   },
   {
    "id": "PlaneController.IsBoosting",
    "label": "PlaneController.IsBoosting",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L33",
+   "line": "L44",
    "layer": 1,
-   "in": 3,
+   "in": 5,
    "out": 0
   },
   {
    "id": "PlaneController.DodgeDirection",
    "label": "PlaneController.DodgeDirection",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L36",
+   "line": "L47",
    "layer": 1,
    "in": 3,
    "out": 0
@@ -877,16 +1327,16 @@
    "id": "PlaneController.Steering",
    "label": "PlaneController.Steering",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L39",
+   "line": "L50",
    "layer": 1,
-   "in": 3,
+   "in": 2,
    "out": 0
   },
   {
    "id": "PlaneController.planeGetter",
    "label": "PlaneController.planeGetter",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L43",
+   "line": "L54",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -895,7 +1345,7 @@
    "id": "PlaneController.Awake",
    "label": "PlaneController.Awake",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L52",
+   "line": "L63",
    "layer": 1,
    "in": 1,
    "out": 0
@@ -904,16 +1354,16 @@
    "id": "PlaneController.Update",
    "label": "PlaneController.Update",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L58",
+   "line": "L69",
    "layer": 1,
    "in": 1,
-   "out": 4
+   "out": 7
   },
   {
    "id": "PlaneController.updateBoost",
    "label": "PlaneController.updateBoost",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L84",
+   "line": "L93",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -922,7 +1372,7 @@
    "id": "PlaneController.Dodge",
    "label": "PlaneController.Dodge",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L97",
+   "line": "L106",
    "layer": 1,
    "in": 2,
    "out": 1
@@ -931,7 +1381,7 @@
    "id": "PlaneController.FlyTo",
    "label": "PlaneController.FlyTo",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L109",
+   "line": "L118",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -940,7 +1390,7 @@
    "id": "PlaneController.FixedUpdate",
    "label": "PlaneController.FixedUpdate",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L114",
+   "line": "L123",
    "layer": 1,
    "in": 1,
    "out": 3
@@ -949,7 +1399,7 @@
    "id": "PlaneController.move",
    "label": "PlaneController.move",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L139",
+   "line": "L148",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -958,7 +1408,7 @@
    "id": "PlaneController.OnCollisionEnter",
    "label": "PlaneController.OnCollisionEnter",
    "file": "Assets/Assets/Scripts/Player/PlaneController.cs",
-   "line": "L162",
+   "line": "L171",
    "layer": 1,
    "in": 1,
    "out": 2
@@ -1050,8 +1500,8 @@
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
    "line": "L8",
    "layer": 1,
-   "in": 0,
-   "out": 14
+   "in": 1,
+   "out": 19
   },
   {
    "id": "ShipLamp.Energy",
@@ -1068,14 +1518,59 @@
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
    "line": "L55",
    "layer": 1,
-   "in": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ShipLamp.Points",
+   "label": "ShipLamp.Points",
+   "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
+   "line": "L58",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ShipLamp.Drain",
+   "label": "ShipLamp.Drain",
+   "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
+   "line": "L61",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ShipLamp.EmptyBeam",
+   "label": "ShipLamp.EmptyBeam",
+   "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
+   "line": "L64",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ShipLamp.CloseReach",
+   "label": "ShipLamp.CloseReach",
+   "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
+   "line": "L67",
+   "layer": 1,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "ShipLamp.AddCharge",
+   "label": "ShipLamp.AddCharge",
+   "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
+   "line": "L70",
+   "layer": 1,
+   "in": 2,
    "out": 0
   },
   {
    "id": "ShipLamp.Theme",
    "label": "ShipLamp.Theme",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L57",
+   "line": "L76",
    "layer": 1,
    "in": 1,
    "out": 0
@@ -1084,16 +1579,16 @@
    "id": "ShipLamp.Start",
    "label": "ShipLamp.Start",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L59",
+   "line": "L78",
    "layer": 1,
    "in": 1,
-   "out": 3
+   "out": 4
   },
   {
    "id": "ShipLamp.OnDestroy",
    "label": "ShipLamp.OnDestroy",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L73",
+   "line": "L92",
    "layer": 1,
    "in": 1,
    "out": 0
@@ -1102,16 +1597,16 @@
    "id": "ShipLamp.LateUpdate",
    "label": "ShipLamp.LateUpdate",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L78",
+   "line": "L97",
    "layer": 1,
    "in": 1,
-   "out": 7
+   "out": 8
   },
   {
    "id": "ShipLamp.Charge",
    "label": "ShipLamp.Charge",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L96",
+   "line": "L115",
    "layer": 1,
    "in": 2,
    "out": 1
@@ -1120,16 +1615,16 @@
    "id": "ShipLamp.UpdateBeam",
    "label": "ShipLamp.UpdateBeam",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L106",
+   "line": "L125",
    "layer": 1,
    "in": 2,
-   "out": 1
+   "out": 0
   },
   {
    "id": "ShipLamp.UpdateMeter",
    "label": "ShipLamp.UpdateMeter",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L129",
+   "line": "L148",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -1138,7 +1633,7 @@
    "id": "ShipLamp.MakeBeam",
    "label": "ShipLamp.MakeBeam",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L137",
+   "line": "L156",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -1147,7 +1642,7 @@
    "id": "ShipLamp.MakeChime",
    "label": "ShipLamp.MakeChime",
    "file": "Assets/Assets/Scripts/Player/ShipLamp.cs",
-   "line": "L179",
+   "line": "L198",
    "layer": 1,
    "in": 2,
    "out": 0
@@ -1216,12 +1711,183 @@
    "out": 0
   },
   {
+   "id": "EndlessRun",
+   "label": "EndlessRun",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L10",
+   "layer": 7,
+   "in": 2,
+   "out": 16
+  },
+  {
+   "id": "EndlessRun.Best",
+   "label": "EndlessRun.Best",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L53",
+   "layer": 7,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.Distance",
+   "label": "EndlessRun.Distance",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L55",
+   "layer": 7,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.NearMisses",
+   "label": "EndlessRun.NearMisses",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L56",
+   "layer": 7,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.BestCombo",
+   "label": "EndlessRun.BestCombo",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L57",
+   "layer": 7,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.Combo",
+   "label": "EndlessRun.Combo",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L60",
+   "layer": 7,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.Depth",
+   "label": "EndlessRun.Depth",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L63",
+   "layer": 7,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.Start",
+   "label": "EndlessRun.Start",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L68",
+   "layer": 7,
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "EndlessRun.Update",
+   "label": "EndlessRun.Update",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L80",
+   "layer": 7,
+   "in": 1,
+   "out": 9
+  },
+  {
+   "id": "EndlessRun.FixedUpdate",
+   "label": "EndlessRun.FixedUpdate",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L110",
+   "layer": 7,
+   "in": 1,
+   "out": 3
+  },
+  {
+   "id": "EndlessRun.NearMiss",
+   "label": "EndlessRun.NearMiss",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L133",
+   "layer": 7,
+   "in": 2,
+   "out": 4
+  },
+  {
+   "id": "EndlessRun.Celebrate",
+   "label": "EndlessRun.Celebrate",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L144",
+   "layer": 7,
+   "in": 3,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.ShowCombo",
+   "label": "EndlessRun.ShowCombo",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L153",
+   "layer": 7,
+   "in": 2,
+   "out": 0
+  },
+  {
+   "id": "EndlessRun.SaveBest",
+   "label": "EndlessRun.SaveBest",
+   "file": "Assets/Assets/Scripts/Run/EndlessRun.cs",
+   "line": "L163",
+   "layer": 7,
+   "in": 2,
+   "out": 1
+  },
+  {
+   "id": "FlightAudio",
+   "label": "FlightAudio",
+   "file": "Assets/Assets/Scripts/Run/FlightAudio.cs",
+   "line": "L4",
+   "layer": 7,
+   "in": 0,
+   "out": 6
+  },
+  {
+   "id": "FlightAudio.Start",
+   "label": "FlightAudio.Start",
+   "file": "Assets/Assets/Scripts/Run/FlightAudio.cs",
+   "line": "L27",
+   "layer": 7,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightAudio.OnDestroy",
+   "label": "FlightAudio.OnDestroy",
+   "file": "Assets/Assets/Scripts/Run/FlightAudio.cs",
+   "line": "L39",
+   "layer": 7,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightAudio.OnNearMiss",
+   "label": "FlightAudio.OnNearMiss",
+   "file": "Assets/Assets/Scripts/Run/FlightAudio.cs",
+   "line": "L44",
+   "layer": 7,
+   "in": 1,
+   "out": 0
+  },
+  {
+   "id": "FlightAudio.Update",
+   "label": "FlightAudio.Update",
+   "file": "Assets/Assets/Scripts/Run/FlightAudio.cs",
+   "line": "L51",
+   "layer": 7,
+   "in": 1,
+   "out": 6
+  },
+  {
    "id": "ScoreController",
    "label": "ScoreController",
    "file": "Assets/Assets/Scripts/ScoreController.cs",
    "line": "L6",
    "layer": 2,
-   "in": 3,
+   "in": 4,
    "out": 9
   },
   {
@@ -1230,7 +1896,7 @@
    "file": "Assets/Assets/Scripts/ScoreController.cs",
    "line": "L16",
    "layer": 2,
-   "in": 3,
+   "in": 4,
    "out": 0
   },
   {
@@ -1239,7 +1905,7 @@
    "file": "Assets/Assets/Scripts/ScoreController.cs",
    "line": "L19",
    "layer": 2,
-   "in": 2,
+   "in": 4,
    "out": 0
   },
   {
@@ -1363,7 +2029,7 @@
    "id": "ChapterData.Current",
    "label": "ChapterData.Current",
    "file": "Assets/Assets/Scripts/Story/ChapterData.cs",
-   "line": "L66",
+   "line": "L69",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1372,7 +2038,7 @@
    "id": "ChapterData.IsUnlocked",
    "label": "ChapterData.IsUnlocked",
    "file": "Assets/Assets/Scripts/Story/ChapterData.cs",
-   "line": "L69",
+   "line": "L72",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1381,7 +2047,7 @@
    "id": "ChapterData.FurthestUnlocked",
    "label": "ChapterData.FurthestUnlocked",
    "file": "Assets/Assets/Scripts/Story/ChapterData.cs",
-   "line": "L72",
+   "line": "L75",
    "layer": 6,
    "in": 2,
    "out": 1
@@ -1390,7 +2056,7 @@
    "id": "ChapterData.ForgetCurrent",
    "label": "ChapterData.ForgetCurrent",
    "file": "Assets/Assets/Scripts/Story/ChapterData.cs",
-   "line": "L81",
+   "line": "L84",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1399,7 +2065,7 @@
    "id": "ChapterData.NameOf",
    "label": "ChapterData.NameOf",
    "file": "Assets/Assets/Scripts/Story/ChapterData.cs",
-   "line": "L84",
+   "line": "L87",
    "layer": 6,
    "in": 2,
    "out": 1
@@ -1408,7 +2074,7 @@
    "id": "ChapterData.Fill",
    "label": "ChapterData.Fill",
    "file": "Assets/Assets/Scripts/Story/ChapterData.cs",
-   "line": "L94",
+   "line": "L97",
    "layer": 6,
    "in": 3,
    "out": 0
@@ -1636,13 +2302,13 @@
    "line": "L9",
    "layer": 6,
    "in": 0,
-   "out": 20
+   "out": 21
   },
   {
    "id": "TitleScreen.Page",
    "label": "TitleScreen.Page",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L13",
+   "line": "L14",
    "layer": 6,
    "in": 3,
    "out": 4
@@ -1651,7 +2317,7 @@
    "id": "TitleScreen.Title",
    "label": "TitleScreen.Title",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L13",
+   "line": "L14",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1660,7 +2326,7 @@
    "id": "TitleScreen.Story",
    "label": "TitleScreen.Story",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L13",
+   "line": "L14",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1669,7 +2335,7 @@
    "id": "TitleScreen.Controls",
    "label": "TitleScreen.Controls",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L13",
+   "line": "L14",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1678,7 +2344,7 @@
    "id": "TitleScreen.Flight",
    "label": "TitleScreen.Flight",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L13",
+   "line": "L14",
    "layer": 6,
    "in": 1,
    "out": 0
@@ -1687,25 +2353,34 @@
    "id": "TitleScreen.Start",
    "label": "TitleScreen.Start",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L53",
+   "line": "L59",
    "layer": 6,
    "in": 1,
+   "out": 3
+  },
+  {
+   "id": "TitleScreen.PlayEndless",
+   "label": "TitleScreen.PlayEndless",
+   "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
+   "line": "L79",
+   "layer": 6,
+   "in": 3,
    "out": 2
   },
   {
    "id": "TitleScreen.Play",
    "label": "TitleScreen.Play",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L71",
+   "line": "L93",
    "layer": 6,
-   "in": 2,
+   "in": 1,
    "out": 2
   },
   {
    "id": "TitleScreen.ChangeChapter",
    "label": "TitleScreen.ChangeChapter",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L81",
+   "line": "L103",
    "layer": 6,
    "in": 1,
    "out": 1
@@ -1714,7 +2389,7 @@
    "id": "TitleScreen.ShowStory",
    "label": "TitleScreen.ShowStory",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L89",
+   "line": "L111",
    "layer": 6,
    "in": 1,
    "out": 1
@@ -1723,7 +2398,7 @@
    "id": "TitleScreen.ShowControls",
    "label": "TitleScreen.ShowControls",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L96",
+   "line": "L118",
    "layer": 6,
    "in": 1,
    "out": 1
@@ -1732,7 +2407,7 @@
    "id": "TitleScreen.NextPicture",
    "label": "TitleScreen.NextPicture",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L103",
+   "line": "L125",
    "layer": 6,
    "in": 2,
    "out": 2
@@ -1741,7 +2416,7 @@
    "id": "TitleScreen.LeaveStory",
    "label": "TitleScreen.LeaveStory",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L114",
+   "line": "L136",
    "layer": 6,
    "in": 4,
    "out": 1
@@ -1750,16 +2425,16 @@
    "id": "TitleScreen.LeaveControls",
    "label": "TitleScreen.LeaveControls",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L117",
+   "line": "L139",
    "layer": 6,
    "in": 2,
-   "out": 2
+   "out": 3
   },
   {
    "id": "TitleScreen.Fly",
    "label": "TitleScreen.Fly",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L125",
+   "line": "L150",
    "layer": 6,
    "in": 3,
    "out": 1
@@ -1768,7 +2443,7 @@
    "id": "TitleScreen.OpenStory",
    "label": "TitleScreen.OpenStory",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L132",
+   "line": "L157",
    "layer": 6,
    "in": 3,
    "out": 3
@@ -1777,7 +2452,7 @@
    "id": "TitleScreen.ShowPicture",
    "label": "TitleScreen.ShowPicture",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L145",
+   "line": "L170",
    "layer": 6,
    "in": 3,
    "out": 1
@@ -1786,16 +2461,16 @@
    "id": "TitleScreen.Open",
    "label": "TitleScreen.Open",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L155",
+   "line": "L180",
    "layer": 6,
-   "in": 8,
+   "in": 9,
    "out": 2
   },
   {
    "id": "TitleScreen.Update",
    "label": "TitleScreen.Update",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L163",
+   "line": "L188",
    "layer": 6,
    "in": 1,
    "out": 6
@@ -1804,7 +2479,7 @@
    "id": "TitleScreen.UpdateStory",
    "label": "TitleScreen.UpdateStory",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L187",
+   "line": "L212",
    "layer": 6,
    "in": 2,
    "out": 0
@@ -1813,7 +2488,7 @@
    "id": "TitleScreen.Fade",
    "label": "TitleScreen.Fade",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L201",
+   "line": "L226",
    "layer": 6,
    "in": 2,
    "out": 0
@@ -1822,7 +2497,7 @@
    "id": "TitleScreen.LateUpdate",
    "label": "TitleScreen.LateUpdate",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L209",
+   "line": "L234",
    "layer": 6,
    "in": 1,
    "out": 2
@@ -1831,7 +2506,7 @@
    "id": "TitleScreen.BeginFlight",
    "label": "TitleScreen.BeginFlight",
    "file": "Assets/Assets/Scripts/Story/TitleScreen.cs",
-   "line": "L233",
+   "line": "L258",
    "layer": 6,
    "in": 2,
    "out": 2
@@ -1909,6 +2584,66 @@
    "r": "calls"
   },
   {
+   "s": "ButtonLayout",
+   "t": "ButtonLayout.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "ButtonLayout",
+   "t": "ButtonLayout.Draw",
+   "r": "has member"
+  },
+  {
+   "s": "ButtonLayout",
+   "t": "ButtonLayout.Read",
+   "r": "has member"
+  },
+  {
+   "s": "ButtonLayout",
+   "t": "ButtonLayout.Touches",
+   "r": "has member"
+  },
+  {
+   "s": "ButtonLayout",
+   "t": "PlaneController",
+   "r": "references"
+  },
+  {
+   "s": "ButtonLayout",
+   "t": "TouchLayout",
+   "r": "inherits"
+  },
+  {
+   "s": "ButtonLayout.Draw",
+   "t": "PlaneController.BoostEnergy",
+   "r": "reads"
+  },
+  {
+   "s": "ButtonLayout.Read",
+   "t": "ButtonLayout.Draw",
+   "r": "calls"
+  },
+  {
+   "s": "ButtonLayout.Read",
+   "t": "ButtonLayout.Touches",
+   "r": "calls"
+  },
+  {
+   "s": "ButtonLayout.Read",
+   "t": "TouchLayout.Find",
+   "r": "calls"
+  },
+  {
+   "s": "ButtonLayout.Read",
+   "t": "TouchLayout.Finger",
+   "r": "references"
+  },
+  {
+   "s": "ButtonLayout.Read",
+   "t": "TouchLayout.ReadStick",
+   "r": "calls"
+  },
+  {
    "s": "CaveDirector",
    "t": "BuildingSpawner",
    "r": "references"
@@ -1975,6 +2710,11 @@
   },
   {
    "s": "CaveDirector",
+   "t": "CaveDirector.CaveWidth",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
    "t": "CaveDirector.Chapter",
    "r": "has member"
   },
@@ -2021,6 +2761,11 @@
   {
    "s": "CaveDirector",
    "t": "CaveDirector.IsChapter",
+   "r": "has member"
+  },
+  {
+   "s": "CaveDirector",
+   "t": "CaveDirector.IsEndless",
    "r": "has member"
   },
   {
@@ -2374,6 +3119,11 @@
    "r": "calls"
   },
   {
+   "s": "CaveDirector.MakeFalling",
+   "t": "PlaneController.TopSpeed",
+   "r": "reads"
+  },
+  {
    "s": "CaveDirector.PickTunnel",
    "t": "CavePiece",
    "r": "references"
@@ -2387,6 +3137,16 @@
    "s": "CaveDirector.PlacePiece",
    "t": "CavePiece",
    "r": "references"
+  },
+  {
+   "s": "CaveDirector.PlacePiece",
+   "t": "CavePiece.EndPoint",
+   "r": "reads"
+  },
+  {
+   "s": "CaveDirector.PlacePiece",
+   "t": "CavePiece.Widen",
+   "r": "calls"
   },
   {
    "s": "CaveDirector.PlanCave",
@@ -2465,12 +3225,27 @@
   },
   {
    "s": "CavePiece",
+   "t": "CavePiece.EndPoint",
+   "r": "has member"
+  },
+  {
+   "s": "CavePiece",
    "t": "CavePiece.FindFloor",
    "r": "has member"
   },
   {
    "s": "CavePiece",
    "t": "CavePiece.FindWall",
+   "r": "has member"
+  },
+  {
+   "s": "CavePiece",
+   "t": "CavePiece.Widen",
+   "r": "has member"
+  },
+  {
+   "s": "CavePiece",
+   "t": "CavePiece.Width",
    "r": "has member"
   },
   {
@@ -2814,6 +3589,231 @@
    "r": "has member"
   },
   {
+   "s": "ControlsPage",
+   "t": "ControlsPage.Choose",
+   "r": "has member"
+  },
+  {
+   "s": "ControlsPage",
+   "t": "ControlsPage.OnEnable",
+   "r": "has member"
+  },
+  {
+   "s": "ControlsPage",
+   "t": "ControlsPage.Show",
+   "r": "has member"
+  },
+  {
+   "s": "ControlsPage",
+   "t": "FlightControls",
+   "r": "references"
+  },
+  {
+   "s": "ControlsPage.Choose",
+   "t": "ControlsPage.Show",
+   "r": "calls"
+  },
+  {
+   "s": "ControlsPage.Choose",
+   "t": "FlightControls.Choose",
+   "r": "calls"
+  },
+  {
+   "s": "ControlsPage.OnEnable",
+   "t": "ControlsPage.Show",
+   "r": "calls"
+  },
+  {
+   "s": "ControlsPage.OnEnable",
+   "t": "FlightControls.HasKeyboard",
+   "r": "reads"
+  },
+  {
+   "s": "ControlsPage.Show",
+   "t": "FlightControls.Style",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Best",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.BestCombo",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Celebrate",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Combo",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Depth",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Distance",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.FixedUpdate",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.NearMiss",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.NearMisses",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.SaveBest",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.ShowCombo",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Start",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "EndlessRun.Update",
+   "r": "has member"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "PlaneController",
+   "r": "references"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "ScoreController",
+   "r": "references"
+  },
+  {
+   "s": "EndlessRun",
+   "t": "ShipLamp",
+   "r": "references"
+  },
+  {
+   "s": "EndlessRun.FixedUpdate",
+   "t": "EndlessRun.NearMiss",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.FixedUpdate",
+   "t": "GameManager.HasStarted",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.FixedUpdate",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.NearMiss",
+   "t": "EndlessRun.Celebrate",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.NearMiss",
+   "t": "PlaneController.IsBoosting",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.NearMiss",
+   "t": "ScoreController.AddPoints",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.NearMiss",
+   "t": "ShipLamp.AddCharge",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.SaveBest",
+   "t": "ScoreController.Score",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Start",
+   "t": "CaveDirector.IsEndless",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Start",
+   "t": "ShipLamp.CloseReach",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Start",
+   "t": "ShipLamp.EmptyBeam",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "EndlessRun.Celebrate",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "EndlessRun.ShowCombo",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "PlaneController.RunSteering",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "PlaneController.SpeedScale",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "ScoreController.AddPoints",
+   "r": "calls"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "ShipLamp.Charges",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "ShipLamp.Drain",
+   "r": "reads"
+  },
+  {
+   "s": "EndlessRun.Update",
+   "t": "ShipLamp.Points",
+   "r": "reads"
+  },
+  {
    "s": "FallingSpike",
    "t": "FallingSpike.Arm",
    "r": "has member"
@@ -2822,6 +3822,216 @@
    "s": "FallingSpike",
    "t": "FallingSpike.Update",
    "r": "has member"
+  },
+  {
+   "s": "FlightAudio",
+   "t": "EndlessRun",
+   "r": "references"
+  },
+  {
+   "s": "FlightAudio",
+   "t": "FlightAudio.OnDestroy",
+   "r": "has member"
+  },
+  {
+   "s": "FlightAudio",
+   "t": "FlightAudio.OnNearMiss",
+   "r": "has member"
+  },
+  {
+   "s": "FlightAudio",
+   "t": "FlightAudio.Start",
+   "r": "has member"
+  },
+  {
+   "s": "FlightAudio",
+   "t": "FlightAudio.Update",
+   "r": "has member"
+  },
+  {
+   "s": "FlightAudio",
+   "t": "PlaneController",
+   "r": "references"
+  },
+  {
+   "s": "FlightAudio.Update",
+   "t": "EndlessRun.Combo",
+   "r": "reads"
+  },
+  {
+   "s": "FlightAudio.Update",
+   "t": "EndlessRun.Depth",
+   "r": "reads"
+  },
+  {
+   "s": "FlightAudio.Update",
+   "t": "GameManager.HasStarted",
+   "r": "reads"
+  },
+  {
+   "s": "FlightAudio.Update",
+   "t": "GameManager.IsGameOver",
+   "r": "reads"
+  },
+  {
+   "s": "FlightAudio.Update",
+   "t": "PlaneController.IsBoosting",
+   "r": "reads"
+  },
+  {
+   "s": "FlightAudio.Update",
+   "t": "PlaneController.SpeedScale",
+   "r": "reads"
+  },
+  {
+   "s": "FlightControls",
+   "t": "ButtonLayout",
+   "r": "references"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Apply",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Awake",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.BoostHeld",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.BoostPressed",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Choose",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.ControlStyle",
+   "r": "references"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Dodge",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.GatherFingers",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.HasKeyboard",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Pause",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Read",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Steer",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Style",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.TestFingers",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "FlightControls.Update",
+   "r": "has member"
+  },
+  {
+   "s": "FlightControls",
+   "t": "GestureLayout",
+   "r": "references"
+  },
+  {
+   "s": "FlightControls",
+   "t": "TouchLayout.Finger",
+   "r": "references"
+  },
+  {
+   "s": "FlightControls.Apply",
+   "t": "FlightControls.ControlStyle",
+   "r": "references"
+  },
+  {
+   "s": "FlightControls.Awake",
+   "t": "FlightControls.Apply",
+   "r": "calls"
+  },
+  {
+   "s": "FlightControls.Choose",
+   "t": "FlightControls.Apply",
+   "r": "calls"
+  },
+  {
+   "s": "FlightControls.Choose",
+   "t": "FlightControls.ControlStyle",
+   "r": "references"
+  },
+  {
+   "s": "FlightControls.ControlStyle",
+   "t": "FlightControls.Buttons",
+   "r": "case_of"
+  },
+  {
+   "s": "FlightControls.ControlStyle",
+   "t": "FlightControls.Gestures",
+   "r": "case_of"
+  },
+  {
+   "s": "FlightControls.ControlStyle",
+   "t": "FlightControls.Keyboard",
+   "r": "case_of"
+  },
+  {
+   "s": "FlightControls.GatherFingers",
+   "t": "TouchLayout.Finger",
+   "r": "calls"
+  },
+  {
+   "s": "FlightControls.Pause",
+   "t": "GameManager.TogglePause",
+   "r": "calls"
+  },
+  {
+   "s": "FlightControls.Read",
+   "t": "FlightControls.GatherFingers",
+   "r": "calls"
+  },
+  {
+   "s": "FlightControls.Read",
+   "t": "TouchLayout.Read",
+   "r": "calls"
+  },
+  {
+   "s": "FlightControls.Update",
+   "t": "GameManager.IsPaused",
+   "r": "reads"
   },
   {
    "s": "GameManager",
@@ -2861,6 +4071,11 @@
   {
    "s": "GameManager",
    "t": "GameManager.IsGameOver",
+   "r": "has member"
+  },
+  {
+   "s": "GameManager",
+   "t": "GameManager.IsPaused",
    "r": "has member"
   },
   {
@@ -2910,6 +4125,11 @@
   },
   {
    "s": "GameOverScreen",
+   "t": "EndlessRun",
+   "r": "references"
+  },
+  {
+   "s": "GameOverScreen",
    "t": "GameOverScreen.Show",
    "r": "has member"
   },
@@ -2950,6 +4170,31 @@
   },
   {
    "s": "GameOverScreen.Show",
+   "t": "EndlessRun.Best",
+   "r": "reads"
+  },
+  {
+   "s": "GameOverScreen.Show",
+   "t": "EndlessRun.BestCombo",
+   "r": "reads"
+  },
+  {
+   "s": "GameOverScreen.Show",
+   "t": "EndlessRun.Distance",
+   "r": "reads"
+  },
+  {
+   "s": "GameOverScreen.Show",
+   "t": "EndlessRun.NearMisses",
+   "r": "reads"
+  },
+  {
+   "s": "GameOverScreen.Show",
+   "t": "EndlessRun.SaveBest",
+   "r": "calls"
+  },
+  {
+   "s": "GameOverScreen.Show",
    "t": "ScoreController.Score",
    "r": "reads"
   },
@@ -2979,6 +4224,51 @@
    "r": "calls"
   },
   {
+   "s": "GestureLayout",
+   "t": "GestureLayout.Mark",
+   "r": "has member"
+  },
+  {
+   "s": "GestureLayout",
+   "t": "GestureLayout.Read",
+   "r": "has member"
+  },
+  {
+   "s": "GestureLayout",
+   "t": "GestureLayout.ReadAction",
+   "r": "has member"
+  },
+  {
+   "s": "GestureLayout",
+   "t": "TouchLayout",
+   "r": "inherits"
+  },
+  {
+   "s": "GestureLayout.Read",
+   "t": "GestureLayout.Mark",
+   "r": "calls"
+  },
+  {
+   "s": "GestureLayout.Read",
+   "t": "GestureLayout.ReadAction",
+   "r": "calls"
+  },
+  {
+   "s": "GestureLayout.Read",
+   "t": "TouchLayout.Find",
+   "r": "calls"
+  },
+  {
+   "s": "GestureLayout.Read",
+   "t": "TouchLayout.Finger",
+   "r": "references"
+  },
+  {
+   "s": "GestureLayout.Read",
+   "t": "TouchLayout.ReadStick",
+   "r": "calls"
+  },
+  {
    "s": "GroundManager",
    "t": "GroundManager.MoveGroundToFront",
    "r": "has member"
@@ -2992,6 +4282,11 @@
    "s": "GroundManager.Update",
    "t": "GroundManager.MoveGroundToFront",
    "r": "calls"
+  },
+  {
+   "s": "PlaneController",
+   "t": "FlightControls",
+   "r": "references"
   },
   {
    "s": "PlaneController",
@@ -3035,12 +4330,27 @@
   },
   {
    "s": "PlaneController",
+   "t": "PlaneController.RunSteering",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.SpeedScale",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
    "t": "PlaneController.SteerScale",
    "r": "has member"
   },
   {
    "s": "PlaneController",
    "t": "PlaneController.Steering",
+   "r": "has member"
+  },
+  {
+   "s": "PlaneController",
+   "t": "PlaneController.TopSpeed",
    "r": "has member"
   },
   {
@@ -3092,6 +4402,21 @@
    "s": "PlaneController.OnCollisionEnter",
    "t": "GameManager.IsGameOver",
    "r": "reads"
+  },
+  {
+   "s": "PlaneController.Update",
+   "t": "FlightControls.BoostHeld",
+   "r": "reads"
+  },
+  {
+   "s": "PlaneController.Update",
+   "t": "FlightControls.BoostPressed",
+   "r": "reads"
+  },
+  {
+   "s": "PlaneController.Update",
+   "t": "FlightControls.Read",
+   "r": "calls"
   },
   {
    "s": "PlaneController.Update",
@@ -3365,12 +4690,32 @@
   },
   {
    "s": "ShipLamp",
+   "t": "ShipLamp.AddCharge",
+   "r": "has member"
+  },
+  {
+   "s": "ShipLamp",
    "t": "ShipLamp.Charge",
    "r": "has member"
   },
   {
    "s": "ShipLamp",
    "t": "ShipLamp.Charges",
+   "r": "has member"
+  },
+  {
+   "s": "ShipLamp",
+   "t": "ShipLamp.CloseReach",
+   "r": "has member"
+  },
+  {
+   "s": "ShipLamp",
+   "t": "ShipLamp.Drain",
+   "r": "has member"
+  },
+  {
+   "s": "ShipLamp",
+   "t": "ShipLamp.EmptyBeam",
    "r": "has member"
   },
   {
@@ -3400,6 +4745,11 @@
   },
   {
    "s": "ShipLamp",
+   "t": "ShipLamp.Points",
+   "r": "has member"
+  },
+  {
+   "s": "ShipLamp",
    "t": "ShipLamp.Start",
    "r": "has member"
   },
@@ -3422,6 +4772,11 @@
    "s": "ShipLamp.Charge",
    "t": "ScoreController.AddPoints",
    "r": "calls"
+  },
+  {
+   "s": "ShipLamp.LateUpdate",
+   "t": "CaveDirector.CaveWidth",
+   "r": "reads"
   },
   {
    "s": "ShipLamp.LateUpdate",
@@ -3465,6 +4820,11 @@
   },
   {
    "s": "ShipLamp.Start",
+   "t": "CaveDirector.IsEndless",
+   "r": "reads"
+  },
+  {
+   "s": "ShipLamp.Start",
    "t": "ShipLamp.MakeBeam",
    "r": "calls"
   },
@@ -3472,11 +4832,6 @@
    "s": "ShipLamp.Start",
    "t": "ShipLamp.MakeChime",
    "r": "calls"
-  },
-  {
-   "s": "ShipLamp.UpdateBeam",
-   "t": "PlaneController.Steering",
-   "r": "reads"
   },
   {
    "s": "ShipVisual",
@@ -3660,6 +5015,11 @@
   },
   {
    "s": "TitleScreen",
+   "t": "TitleScreen.PlayEndless",
+   "r": "has member"
+  },
+  {
+   "s": "TitleScreen",
    "t": "TitleScreen.ShowControls",
    "r": "has member"
   },
@@ -3726,6 +5086,11 @@
   {
    "s": "TitleScreen.LeaveControls",
    "t": "TitleScreen.Open",
+   "r": "calls"
+  },
+  {
+   "s": "TitleScreen.LeaveControls",
+   "t": "TitleScreen.PlayEndless",
    "r": "calls"
   },
   {
@@ -3799,6 +5164,16 @@
    "r": "calls"
   },
   {
+   "s": "TitleScreen.PlayEndless",
+   "t": "GameManager.RestartGame",
+   "r": "calls"
+  },
+  {
+   "s": "TitleScreen.PlayEndless",
+   "t": "TitleScreen.Open",
+   "r": "calls"
+  },
+  {
    "s": "TitleScreen.ShowControls",
    "t": "TitleScreen.Open",
    "r": "calls"
@@ -3812,6 +5187,11 @@
    "s": "TitleScreen.ShowStory",
    "t": "TitleScreen.OpenStory",
    "r": "calls"
+  },
+  {
+   "s": "TitleScreen.Start",
+   "t": "EndlessRun.Best",
+   "r": "reads"
   },
   {
    "s": "TitleScreen.Start",
@@ -3845,13 +5225,63 @@
   },
   {
    "s": "TitleScreen.Update",
-   "t": "TitleScreen.Play",
+   "t": "TitleScreen.PlayEndless",
    "r": "calls"
   },
   {
    "s": "TitleScreen.Update",
    "t": "TitleScreen.UpdateStory",
    "r": "calls"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.BoostHeld",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.Dodge",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.Find",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.Read",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.ReadStick",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.Scale",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout",
+   "t": "TouchLayout.Steer",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout.Find",
+   "t": "TouchLayout.Finger",
+   "r": "references"
+  },
+  {
+   "s": "TouchLayout.Finger",
+   "t": "TouchLayout.Finger",
+   "r": "has member"
+  },
+  {
+   "s": "TouchLayout.Read",
+   "t": "TouchLayout.Finger",
+   "r": "references"
   }
  ]
 }

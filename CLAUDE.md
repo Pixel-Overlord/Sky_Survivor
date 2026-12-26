@@ -11,9 +11,8 @@ mode. The goal is a game that earns money, built with AI help.
    (`Tools/AgentSpecs/`).
 3. `Docs/CodeGraph/index.html` maps the scripts; it is updated by hand and may lag behind.
 
-**Current stage (2026-12-26):** Chapters 1 (Crystal Cave) and 2 (Dark Cave), opening screens and touch
-controls are on `main`. The endless run (`Scripts/Run`), music and sounds are on
-`Feature/Endless_Dark_Run`. Next: test it on 10 strangers, and go on only if at least 6 restart three or
+**Current stage (2026-12-26):** Chapters 1 (Crystal Cave) and 2 (Dark Cave), opening screens, touch
+controls, the endless run (`Scripts/Run`), music and sounds are on `main`. Next: test it on 10 strangers, and go on only if at least 6 restart three or
 more times unasked. The Water Cave waits until then. Update this paragraph when a step is finished.
 
 ## Where things are

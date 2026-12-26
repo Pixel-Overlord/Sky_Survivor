@@ -1,8 +1,8 @@
 {
  "PlaneController": {
-  "what": "Reads the keys and flies the ship: steering, boost (Shift) and dodge (Q / E). Normal speed is 80 and boost speed is 130.",
+  "what": "Flies the ship from the input FlightControls gives it: steering, boost and dodge. Normal speed is 80 and boost speed is 130; the endless run raises both.",
   "why": "Everything follows this ship: the cave is built ahead of it, and scoring and visuals read its state.",
-  "gotcha": "Keyboard only so far; there are no touch controls. The old plane is still in the scene, switched off, with its own copy of this script."
+  "gotcha": "The old plane is still in the scene, switched off, with its own copy of this script."
  },
  "PlaneController.planeGetter": {
   "what": "Read-only access to the plane's Rigidbody.",
@@ -13,16 +13,15 @@
   "why": "If it fails, movement and scoring both break. RequireComponent guarantees the Rigidbody exists."
  },
  "PlaneController.Update": {
-  "what": "Reads steering, boost and dodge keys each frame, and clears them all after a crash.",
-  "why": "Reading per frame means short key presses are not missed. Boost and dodge are ignored while paused."
+  "what": "Asks FlightControls for steering, boost and dodge each frame, and clears them all after a crash.",
+  "why": "Reading per frame means short presses are not missed. Boost and dodge are ignored while paused."
  },
  "PlaneController.FixedUpdate": {
   "what": "Follows the autopilot if there is one. Otherwise ends a finished dodge and calls move(), until game over.",
-  "why": "Its game-over check is what takes control away after a crash.",
-  "gotcha": "Velocity is not reset on game over, so the ship can keep drifting after a crash."
+  "why": "Its game-over check is what takes control away after a crash."
  },
  "PlaneController.move": {
-  "what": "Sets the velocity from steering, forward speed and any dodge.",
+  "what": "Sets the velocity from steering, forward speed, the endless run's speed-up and any dodge.",
   "why": "This is the whole flight feel. It also stops the ship climbing above 200, so nobody can fly over the mountain."
  },
  "PlaneController.OnCollisionEnter": {
@@ -31,11 +30,11 @@
   "gotcha": "Matches on the tag. New hazards such as cave walls do nothing unless they have a collider and the Obstacle tag."
  },
  "GameManager": {
-  "what": "Scene singleton holding the game-over and paused state, plus the restart button and the two UI animators.",
+  "what": "Scene singleton holding the game-over, paused, started and chapter-complete states.",
   "why": "Every gameplay script asks it whether the game is over. If it is missing from the scene, they throw null errors every frame."
  },
  "GameManager.Awake": {
-  "what": "Registers the singleton, hides the restart button and decides whether to show the title screen.",
+  "what": "Registers the singleton and decides whether to show the title screen.",
   "why": "Runs before every Start, so other scripts know at once whether the flight has begun."
  },
  "GameManager.IsGameOver": {
@@ -43,17 +42,16 @@
   "why": "The shared stop signal for the plane and the score. New gameplay systems should check it too."
  },
  "GameManager.Update": {
-  "what": "Toggles pause when Space is pressed, unless the game is over.",
-  "why": "The only pause control: the scene has no pause button wired to a click.",
-  "gotcha": "Keyboard only, so pausing is not possible on a phone."
+  "what": "Toggles pause on Space or Escape. Escape is also the back button on Android.",
+  "why": "Touch players use the pause button instead, which calls the same method."
  },
  "GameManager.GameOver": {
-  "what": "Sets the game-over flag once, plays the blinking text and shows the restart button.",
-  "why": "Without it a crash would have no effect. The early return stops several hits from triggering it repeatedly."
+  "what": "Sets the game-over flag once. Ignored after the end of a chapter.",
+  "why": "ShipCrash, GameOverScreen and FlightAudio all react to this flag."
  },
  "GameManager.TogglePause": {
-  "what": "Flips the paused state. Pausing plays an animation and then freezes time; resuming restores time at once.",
-  "why": "Resuming also cancels a freeze that has not happened yet. Before that fix, pressing Space twice quickly left the game stuck."
+  "what": "Flips the paused state while flying. Pausing plays an animation and then freezes time; resuming restores time at once.",
+  "why": "Resuming also cancels a freeze that has not happened yet, or pressing twice quickly would leave the game stuck."
  },
  "GameManager.GameOverAction": {
   "what": "Waits 0.25 s for the pause animation to finish, then freezes time.",
@@ -65,8 +63,8 @@
   "why": "Called by the Restart and Replay buttons, so players do not see the title again after every crash."
  },
  "ScoreController": {
-  "what": "Adds or removes one point per physics step and writes the total to the on-screen text.",
-  "why": "The only reward in the game. Near misses, combos and coin points would be added here.",
+  "what": "Adds one point per physics step, takes bonus points, and writes the total to the screen.",
+  "why": "The number players try to beat. Near misses and mushrooms add to it through AddPoints.",
   "gotcha": "Has a serialized BuildingSpawner reference that is never used."
  },
  "ScoreController.Start": {
@@ -85,7 +83,7 @@
  "ScoreController.scoreUpdate": {
   "what": "Adds a point per physics step, doubled while boosting, times the cave bonus. Removes one above height 50 in the city.",
   "why": "Doubling makes boosting a choice between safety and score.",
-  "gotcha": "Near misses are not rewarded yet. The score can still go below zero in the city."
+  "gotcha": "The score can still go below zero in the city."
  },
  "GroundManager": {
   "what": "Endless-runner recycling: moves tiles that are behind the plane to the front of the line.",
@@ -105,7 +103,7 @@
   "what": "An empty component attached to the Building prefab.",
   "why": "Nothing breaks if it is removed from both the prefab and the project.",
   "issue": "dead",
-  "gotcha": "DEAD: contains no code and nothing refers to it. It could become the home for near-miss detection."
+  "gotcha": "DEAD: contains no code and nothing refers to it."
  },
  "BuildingPool": {
   "what": "Creates all buildings once at startup (400 in the City scene) and hands them out for reuse.",
@@ -181,8 +179,8 @@
  },
  "CaveDirector": {
   "what": "Builds the cave from random pieces, decorates it, changes the lighting and recycles what the plane has passed.",
-  "why": "This is the whole level. In Chapter mode it ends at the beacon after 34 tunnels.",
-  "gotcha": "Mode can be Chapter, Endless or WithCity. WithCity also needs the city objects switched back on."
+  "why": "This is the whole level. A chapter ends at its goal; the endless run never ends.",
+  "gotcha": "Mode can be Chapter, Endless or WithCity. An endless ChapterData switches it to Endless. WithCity also needs the city objects switched back on."
  },
  "CaveDirector.InCave": {
   "what": "True while the plane is between the cave mouth and the exit.",
@@ -230,8 +228,8 @@
   "why": "Without the limits, repeated bends or dives could push the cave through a wall or the ground."
  },
  "CaveDirector.PlacePiece": {
-  "what": "Puts a tunnel piece at the current end of the cave and moves that end forward.",
-  "why": "This is what makes the pieces line up. It syncs physics at once so obstacles can be placed on the walls."
+  "what": "Puts a tunnel piece in place, widens it, and works out where the next one starts.",
+  "why": "Obstacles are placed by raycasting this wall, so its collider must be moved straight away."
  },
  "CaveDirector.Decorate": {
   "what": "Adds up to three rows of obstacles to a tunnel, with crystals on both walls before each.",
@@ -264,7 +262,7 @@
   "why": "Used only when caves alternate with the city."
  },
  "CavePiece": {
-  "what": "Data for one tunnel section: its length, how far its end is offset, and whether it allows obstacles.",
+  "what": "Data for one tunnel section: its length, how far its end is offset, how wide it is stretched, and whether it allows obstacles.",
   "why": "Lets any piece follow any other, since every opening is the same size and faces forward.",
   "gotcha": "Length and offset must match the shapes in BlenderSource/build_cave.py."
  },
@@ -413,7 +411,7 @@
   "gotcha": "Must stay longer than the finaleDistance set on ChapterManager."
  },
  "ChapterData": {
-  "what": "Asset holding a chapter's names, title and all its story lines.",
+  "what": "Asset holding a chapter's names, look, length, goal and story lines. One asset, marked endless, is the endless run.",
   "why": "Story text can be changed in the Inspector without code. New chapters need a new asset.",
   "gotcha": "The names NOVA and KAI are placeholders."
  },
@@ -508,7 +506,7 @@
  },
  "ChapterManager.ShowEndScreen": {
   "what": "Saves the best score and progress, then shows the results.",
-  "why": "The saved progress can later unlock chapters and Endless mode."
+  "why": "The saved progress unlocks the next chapter."
  },
  "ChapterManager.Replay": {
   "what": "Restarts the chapter.",
@@ -583,16 +581,16 @@
   "why": "Called by the Title button on the end screen."
  },
  "TitleScreen": {
-  "what": "The opening: title, illustrated story and controls page, followed by the camera swing into the flight.",
+  "what": "The opening: title with Endless Run and Story Mode, illustrated story and controls page, then the camera swing into the flight.",
   "why": "Tells new players who they are, what they are looking for and how to fly.",
-  "gotcha": "Story and controls show by themselves only once. Delete the SeenPrologue player pref to see them again."
+  "gotcha": "Story and controls show by themselves only once. Delete the SeenPrologue and SeenControls player prefs to see them again."
  },
  "TitleScreen.Page": {
   "what": "The screens this script can show.",
   "why": "Only one is open at a time."
  },
  "TitleScreen.Title": {
-  "what": "The title page with Play, Story and Controls.",
+  "what": "The title page: Endless Run, Story Mode, Watch Intro, Controls and the chapter choice.",
   "why": "First thing players see."
  },
  "TitleScreen.Story": {
@@ -612,12 +610,12 @@
   "why": "The camera has to return to exactly this position when the flight begins."
  },
  "TitleScreen.Play": {
-  "what": "Starts the game, through the story and controls the first time.",
-  "why": "Called by the Play button."
+  "what": "Starts story mode, through the story and controls the first time.",
+  "why": "Called by the Story Mode button."
  },
  "TitleScreen.ShowStory": {
   "what": "Opens the story from the title page.",
-  "why": "Called by the Story button. Returns to the title afterwards."
+  "why": "Called by the Watch Intro button. Returns to the title afterwards."
  },
  "TitleScreen.ShowControls": {
   "what": "Opens the controls page from the title page.",
@@ -632,7 +630,7 @@
   "why": "Used by Skip, Escape and the last Next."
  },
  "TitleScreen.LeaveControls": {
-  "what": "Starts the flight, or returns to the title.",
+  "what": "Starts the endless run or the story flight, or returns to the title.",
   "why": "Called by the Ready button."
  },
  "TitleScreen.Fly": {
@@ -673,8 +671,8 @@
  },
  "ShipLamp": {
   "what": "The headlight for dark caves. It fades over 12 seconds; flying close to mushrooms gives 30% back and 50 points.",
-  "why": "It is the main light and the main challenge of the Dark Cave.",
-  "gotcha": "Switched off in caves whose theme has a beam range of 0. It never fades below 45% of its range."
+  "why": "It is the main light, and in the endless run it is the whole game.",
+  "gotcha": "Switched off in caves whose theme has a beam range of 0. In the story it never fades below 45% of its range; in the endless run it drops to 12%."
  },
  "ShipLamp.Theme": {
   "what": "Shortcut to the look of the current cave.",
@@ -686,7 +684,7 @@
  },
  "ShipLamp.Charges": {
   "what": "How many groups of mushrooms were used this flight.",
-  "why": "Handy for testing and later rewards."
+  "why": "EndlessRun watches it to keep a combo going."
  },
  "ShipLamp.Start": {
   "what": "Switches the lamp and its meter on only if this cave needs them.",
@@ -757,8 +755,8 @@
   "why": "Small helper."
  },
  "GameOverScreen": {
-  "what": "The screen after a crash: score, how far you got, Try Again and Title.",
-  "why": "Replaces the old dark text and tiny button.",
+  "what": "The screen after a crash: score, how far you got, Try Again and Title. The endless run also shows the best score, near misses and combo.",
+  "why": "It comes up sooner in the endless run, because the next try matters most there.",
   "gotcha": "The old GameOver and Restart objects are still in the scene, switched off."
  },
  "GameOverScreen.Start": {
@@ -770,7 +768,7 @@
   "why": "Quick retries keep the game fun."
  },
  "GameOverScreen.Show": {
-  "what": "Fills in the score and progress and hides the flight display.",
+  "what": "Fills in the score and results, saves an endless best score and hides the flight display.",
   "why": "Runs once per crash."
  },
  "GameOverScreen.TryAgain": {
@@ -778,8 +776,8 @@
   "why": "Linked to the Try Again button."
  },
  "GameOverScreen.ToTitle": {
-  "what": "Goes back to the title.",
-  "why": "Linked to the Title button."
+  "what": "Goes back to the title, on the story's cave.",
+  "why": "Linked to the Title button. Clears the endless run first, or Story Mode would start it."
  },
  "FallingSpike": {
   "what": "A ceiling spike that shakes, then drops and sticks in the floor.",
@@ -854,5 +852,310 @@
  "TitleScreen.ChangeChapter": {
   "what": "Switches to the next open chapter, or back to the first.",
   "why": "Shown once Chapter 2 is open."
+ },
+ "EndlessRun": {
+  "what": "Rules of the endless dark run: faster and darker with distance, while near misses and mushrooms refill the lamp and build a combo.",
+  "why": "This is the main mode of the game. Its rule: light costs risk.",
+  "gotcha": "After changing cave width, re-balance mushroomReach, nearDistance and nearCharge, or bravery stops paying. Switches itself off in the story."
+ },
+ "EndlessRun.Best": {
+  "what": "Best endless score, saved on the device.",
+  "why": "Shown on the title and after each crash."
+ },
+ "EndlessRun.Distance": {
+  "what": "Metres flown this run.",
+  "why": "Shown under the score and in the results."
+ },
+ "EndlessRun.NearMisses": {
+  "what": "How many rocks were passed closely this run.",
+  "why": "Shown in the results."
+ },
+ "EndlessRun.BestCombo": {
+  "what": "Highest combo this run.",
+  "why": "Shown in the results."
+ },
+ "EndlessRun.Combo": {
+  "what": "What the next bonus is multiplied by, 1 to 9.",
+  "why": "Falls back to 1 after 3 seconds without a near miss or mushroom."
+ },
+ "EndlessRun.Depth": {
+  "what": "How hard the run is: 0 at the start, 1 after 14,000 metres.",
+  "why": "Speed, steering, lamp drain and the drums all follow it."
+ },
+ "EndlessRun.Start": {
+  "what": "Switches the run and its texts on only in the endless mode, and tells the lamp to use the harsher rules.",
+  "why": "Keeps the story chapters unchanged."
+ },
+ "EndlessRun.Update": {
+  "what": "Works out distance and difficulty, passes them to the ship and lamp, and counts the combo down.",
+  "why": "The heartbeat of the run."
+ },
+ "EndlessRun.FixedUpdate": {
+  "what": "Finds rocks within 4.5 units of the ship and pays out once they are behind it.",
+  "why": "Paying afterwards means a crash never counts as a near miss.",
+  "gotcha": "Tunnel walls are ignored, or hugging the wall would pay all the time."
+ },
+ "EndlessRun.NearMiss": {
+  "what": "Adds points and lamp charge for one near miss, double while boosting.",
+  "why": "The reward for flying dangerously."
+ },
+ "EndlessRun.Celebrate": {
+  "what": "Shows the bonus on screen and raises the combo.",
+  "why": "Shared by near misses and mushrooms."
+ },
+ "EndlessRun.ShowCombo": {
+  "what": "Makes the bonus text jump and fade as the combo runs out.",
+  "why": "Shows how long is left to continue the combo."
+ },
+ "EndlessRun.SaveBest": {
+  "what": "Saves the score if it is the best so far.",
+  "why": "Tells GameOverScreen whether to show NEW BEST."
+ },
+ "FlightAudio": {
+  "what": "Music, engine, near-miss and crash sounds for the whole game.",
+  "why": "Drums fade in as the endless run gets dangerous, so players hear the pressure rise.",
+  "gotcha": "The sounds are made by BlenderSource/make_sounds.py. Music and drums must stay the same length."
+ },
+ "FlightAudio.Start": {
+  "what": "Starts music and drums on the same tick, and the engine.",
+  "why": "Started separately, the drums would drift off the beat."
+ },
+ "FlightAudio.OnDestroy": {
+  "what": "Stops listening for near misses.",
+  "why": "Tidy up before the scene reloads."
+ },
+ "FlightAudio.OnNearMiss": {
+  "what": "Plays a whoosh, higher with each combo step.",
+  "why": "Makes a growing combo audible."
+ },
+ "FlightAudio.Update": {
+  "what": "Plays the crash once and sets the volume and pitch of music, drums and engine.",
+  "why": "The engine follows speed and boost; drums follow depth and combo."
+ },
+ "FlightControls": {
+  "what": "The one place the ship gets its input from. The keyboard always works, and the chosen touch style is added to it.",
+  "why": "The ship does not need to know how it is controlled, so new styles are easy to add.",
+  "gotcha": "On a computer the mouse is a finger, with the right button as the second one."
+ },
+ "FlightControls.ControlStyle": {
+  "what": "The three styles: keyboard, gestures and buttons.",
+  "why": "The saved choice is this number, so the order must not change."
+ },
+ "FlightControls.Keyboard": {
+  "what": "Keys only.",
+  "why": "The usual style on a computer. Not offered on phones."
+ },
+ "FlightControls.Gestures": {
+  "what": "Drag, hold and flick anywhere on the screen.",
+  "why": "The usual style on phones."
+ },
+ "FlightControls.Buttons": {
+  "what": "Thumb stick and buttons on the screen.",
+  "why": "For players who prefer visible controls."
+ },
+ "FlightControls.TestFingers": {
+  "what": "Made-up fingers for testing.",
+  "why": "Lets a test pilot fly through the real touch controls."
+ },
+ "FlightControls.Style": {
+  "what": "The style in use.",
+  "why": "ControlsPage highlights it."
+ },
+ "FlightControls.HasKeyboard": {
+  "what": "True on a computer, false on a phone.",
+  "why": "Hides the keyboard tab on phones."
+ },
+ "FlightControls.Steer": {
+  "what": "Steering from -1 to 1 on each axis.",
+  "why": "Read by the ship."
+ },
+ "FlightControls.BoostHeld": {
+  "what": "True while boost is held down.",
+  "why": "Read by the ship."
+ },
+ "FlightControls.BoostPressed": {
+  "what": "True only in the frame boost begins.",
+  "why": "An empty boost needs a new press before it can start again."
+ },
+ "FlightControls.Dodge": {
+  "what": "-1 or 1 in the frame a dodge is asked for.",
+  "why": "Read by the ship."
+ },
+ "FlightControls.Awake": {
+  "what": "Loads the saved style and asks phones for 60 frames a second.",
+  "why": "At the usual 30, steering feels late."
+ },
+ "FlightControls.Update": {
+  "what": "Swaps the pause button between its pause and resume pictures.",
+  "why": "Without it a paused game looks frozen."
+ },
+ "FlightControls.Choose": {
+  "what": "Changes the style and remembers it.",
+  "why": "Called by the controls page."
+ },
+ "FlightControls.Apply": {
+  "what": "Shows the right touch controls, moves the meters and changes the hint.",
+  "why": "In touch styles the meters move to the middle, clear of the left thumb."
+ },
+ "FlightControls.Read": {
+  "what": "Collects keyboard and touch input for this frame.",
+  "why": "Called by the ship, so input is always fresh when it is used."
+ },
+ "FlightControls.GatherFingers": {
+  "what": "Lists the fingers on the screen, leaving out any that landed on the pause button.",
+  "why": "Otherwise tapping pause would also steer."
+ },
+ "FlightControls.Pause": {
+  "what": "Pauses or resumes.",
+  "why": "Linked to the pause button. Clears the selection, or Space would press it a second time."
+ },
+ "TouchLayout": {
+  "what": "Base for the touch styles: turns fingers into steering, boost and dodge.",
+  "why": "Shares the stick maths between gestures and buttons."
+ },
+ "TouchLayout.Finger": {
+  "what": "One finger: its number and position.",
+  "why": "The number stays the same until the finger lifts."
+ },
+ "TouchLayout.Steer": {
+  "what": "Steering from this layout.",
+  "why": "FlightControls passes it on."
+ },
+ "TouchLayout.BoostHeld": {
+  "what": "True while this layout asks for boost.",
+  "why": "FlightControls passes it on."
+ },
+ "TouchLayout.Dodge": {
+  "what": "-1 or 1 in the frame of a dodge.",
+  "why": "FlightControls passes it on."
+ },
+ "TouchLayout.Scale": {
+  "what": "Screen pixels per interface unit.",
+  "why": "Makes distances feel the same on every phone."
+ },
+ "TouchLayout.Read": {
+  "what": "Works out the input from this frame's fingers.",
+  "why": "Each style fills this in its own way."
+ },
+ "TouchLayout.Find": {
+  "what": "Looks a finger up by its number.",
+  "why": "Shows whether it is still on the screen."
+ },
+ "TouchLayout.ReadStick": {
+  "what": "Turns the thumb's distance from the centre into steering.",
+  "why": "The centre follows a long drag, so turning back responds at once."
+ },
+ "GestureLayout": {
+  "what": "Gestures: the first finger steers, a second one holds to boost or flicks to dodge.",
+  "why": "Nothing covers the screen, and it works anywhere on it."
+ },
+ "GestureLayout.Read": {
+  "what": "Decides which finger steers and which one acts.",
+  "why": "The finger order decides, not the side of the screen, so it suits both hands."
+ },
+ "GestureLayout.ReadAction": {
+  "what": "Tells a flick (dodge) from a hold (boost).",
+  "why": "Only fast movements count as a flick, and a flick during a boost does not end it."
+ },
+ "GestureLayout.Mark": {
+  "what": "Shows a ring or dot under a finger.",
+  "why": "Lets players see what the game is reading."
+ },
+ "ButtonLayout": {
+  "what": "A thumb stick on the left, with boost and two dodge buttons on the right.",
+  "why": "Easier to discover than gestures.",
+  "gotcha": "To dodge, the right thumb has to leave the boost button."
+ },
+ "ButtonLayout.Awake": {
+  "what": "Remembers where the stick rests.",
+  "why": "It moves under the thumb and has to find its way back."
+ },
+ "ButtonLayout.Read": {
+  "what": "Gives each new finger to the button or stick it touched first.",
+  "why": "Sliding off a button does not trigger another one."
+ },
+ "ButtonLayout.Touches": {
+  "what": "Checks whether a finger is on a button, with 20% extra room.",
+  "why": "Thumbs are not exact."
+ },
+ "ButtonLayout.Draw": {
+  "what": "Moves the stick and lights up pressed buttons and the boost ring.",
+  "why": "Shows that a touch was received."
+ },
+ "ControlsPage": {
+  "what": "The How To Fly page, with one tab per control style.",
+  "why": "Opening a tab also chooses that style."
+ },
+ "ControlsPage.OnEnable": {
+  "what": "Hides the keyboard tab on phones and shows the current style.",
+  "why": "Runs each time the page opens."
+ },
+ "ControlsPage.Choose": {
+  "what": "Chooses the style of the pressed tab.",
+  "why": "Linked to the three tabs."
+ },
+ "ControlsPage.Show": {
+  "what": "Highlights the open tab and shows its guide.",
+  "why": "Keeps the page in step with the choice."
+ },
+ "CaveDirector.CaveWidth": {
+  "what": "How much wider and taller tunnels are than their models, currently 1.4.",
+  "why": "Players found the original tunnels too narrow. The lamp uses it to reach mushrooms on the further walls."
+ },
+ "CaveDirector.IsEndless": {
+  "what": "True in the endless run.",
+  "why": "EndlessRun and ShipLamp switch themselves on with it."
+ },
+ "CavePiece.Width": {
+  "what": "How much this piece is stretched.",
+  "why": "Set when the piece is placed."
+ },
+ "CavePiece.EndPoint": {
+  "what": "Where the far opening is after stretching.",
+  "why": "The next piece starts here, so tunnels join without gaps."
+ },
+ "CavePiece.Widen": {
+  "what": "Stretches the piece sideways and upwards, but not in length.",
+  "why": "Gives more room without new models."
+ },
+ "GameManager.IsPaused": {
+  "what": "True while the game is paused.",
+  "why": "The pause button uses it to choose its picture."
+ },
+ "PlaneController.SpeedScale": {
+  "what": "Multiplier on normal flight speed, up to 1.5 in the endless run.",
+  "why": "The main source of rising difficulty."
+ },
+ "PlaneController.RunSteering": {
+  "what": "Extra steering in the endless run, up to 1.25.",
+  "why": "Grows less than speed, so the deep cave stays harder."
+ },
+ "PlaneController.TopSpeed": {
+  "what": "Speed while boosting right now.",
+  "why": "Falling spikes use it to land before the ship arrives."
+ },
+ "ShipLamp.Points": {
+  "what": "Points for one group of mushrooms.",
+  "why": "EndlessRun multiplies them by the combo."
+ },
+ "ShipLamp.Drain": {
+  "what": "How many times faster than normal the lamp fades.",
+  "why": "EndlessRun raises it with distance, up to 1.8."
+ },
+ "ShipLamp.EmptyBeam": {
+  "what": "What is left of the beam when the lamp is empty, if not the normal amount.",
+  "why": "Makes an empty lamp nearly blind in the endless run."
+ },
+ "ShipLamp.CloseReach": {
+  "what": "How close to pass a mushroom, if not the normal distance.",
+  "why": "EndlessRun sets it, so light always costs some risk."
+ },
+ "ShipLamp.AddCharge": {
+  "what": "Gives back part of the lamp without the chime or points.",
+  "why": "Used for near misses."
+ },
+ "TitleScreen.PlayEndless": {
+  "what": "Starts the endless run. A new player sees the controls first, but not the story.",
+  "why": "Called by the Endless Run button, and by Space or Enter on the title."
  }
 }
