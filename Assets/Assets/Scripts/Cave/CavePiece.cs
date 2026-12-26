@@ -9,6 +9,9 @@ public class CavePiece : MonoBehaviour
     [Tooltip("Allows spikes and pillars in this piece.")]
     public bool allowObstacles = true;
 
+    public float Width { get; private set; } = 1f;
+    public Vector2 EndPoint => endOffset * Width;
+
     private MeshCollider wall;
 
     private void Awake()
@@ -16,11 +19,17 @@ public class CavePiece : MonoBehaviour
         wall = GetComponent<MeshCollider>();
     }
 
+    public void Widen(float width)
+    {
+        Width = width;
+        transform.localScale = new Vector3(width, width, 1f);
+    }
+
     /// <summary>Centre of the tunnel at t = 0 (near end) to 1 (far end). Matches the curve used in Blender.</summary>
     public Vector3 CenterAt(float t)
     {
         float s = Mathf.SmoothStep(0f, 1f, t);
-        return transform.position + new Vector3(endOffset.x * s, endOffset.y * s, t * length);
+        return transform.position + new Vector3(EndPoint.x * s, EndPoint.y * s, t * length);
     }
 
     /// <summary>Finds the wall from the tunnel centre. Angle 0 is right, 90 is the ceiling, 270 is the floor.</summary>

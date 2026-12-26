@@ -30,6 +30,15 @@ public class PlaneController : MonoBehaviour
     /// <summary>Scales sideways and vertical speed. Caves lower it so tight spaces stay controllable.</summary>
     public float SteerScale { get; set; } = 1f;
 
+    /// <summary>Speeds up normal flight. The endless run raises it with distance.</summary>
+    public float SpeedScale { get; set; } = 1f;
+
+    /// <summary>Extra steering to go with the speed of the endless run.</summary>
+    public float RunSteering { get; set; } = 1f;
+
+    /// <summary>Speed while boosting right now.</summary>
+    public float TopSpeed => boostSpeed + forwardSpeed * (SpeedScale - 1f);
+
     /// <summary>Remaining boost, 0 to 1.</summary>
     public float BoostEnergy { get; private set; } = 1f;
     public bool IsBoosting { get; private set; }
@@ -138,11 +147,11 @@ public class PlaneController : MonoBehaviour
 
     private void move()
     {
-        currentForwardSpeed = Mathf.MoveTowards(currentForwardSpeed, IsBoosting ? boostSpeed : forwardSpeed, boostAcceleration * Time.fixedDeltaTime);
+        currentForwardSpeed = Mathf.MoveTowards(currentForwardSpeed, IsBoosting ? TopSpeed : forwardSpeed * SpeedScale, boostAcceleration * Time.fixedDeltaTime);
 
         Vector3 movement = new Vector3(
-        horizontalInput * movementSpeed * SteerScale,
-        verticalInput * movementSpeed * SteerScale,
+        horizontalInput * movementSpeed * SteerScale * RunSteering,
+        verticalInput * movementSpeed * SteerScale * RunSteering,
         currentForwardSpeed);
 
         // A dodge replaces sideways steering, so it always covers the same distance.

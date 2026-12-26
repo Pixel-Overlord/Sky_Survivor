@@ -36,6 +36,9 @@ public class ChapterData : ScriptableObject
     [Tooltip("The chapter after this one. Leave empty until it exists.")]
     public ChapterData next;
 
+    [Tooltip("Never ends: no story and no goal, just distance and score.")]
+    public bool endless;
+
     [Header("Cave")]
     public CaveTheme theme;
     [Tooltip("Number of tunnels before the end. Each one takes 2 seconds at normal speed.")]
