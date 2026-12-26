@@ -3,13 +3,15 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class PlaneController : MonoBehaviour
 {
+    [SerializeField] private FlightControls controls;
+
     [Header("Movement")]
     [SerializeField] private float forwardSpeed = 20f;
     [SerializeField] private float movementSpeed = 10f;
 
     [SerializeField] private float maxAltitude = 200f;
 
-    [Header("Boost (hold Shift)")]
+    [Header("Boost")]
     [SerializeField] private float boostSpeed = 130f;
     [Tooltip("How quickly the speed changes when boost starts or stops.")]
     [SerializeField] private float boostAcceleration = 140f;
@@ -20,7 +22,7 @@ public class PlaneController : MonoBehaviour
     [Tooltip("Meter needed before boost can start, so an empty meter does not stutter.")]
     [SerializeField, Range(0f, 1f)] private float boostMinimum = 0.2f;
 
-    [Header("Dodge (Q / E)")]
+    [Header("Dodge")]
     [SerializeField] private float dodgeDistance = 9f;
     [SerializeField] private float dodgeTime = 0.28f;
     [SerializeField] private float dodgeCooldown = 0.7f;
@@ -65,25 +67,23 @@ public class PlaneController : MonoBehaviour
             return;
         }
 
-        verticalInput = Input.GetAxis("Vertical");
-        horizontalInput = Input.GetAxis("Horizontal");
+        controls.Read();
+        horizontalInput = controls.Steer.x;
+        verticalInput = controls.Steer.y;
 
-        // Ignore key presses while the game is paused.
+        // Ignore boost and dodge while the game is paused.
         if (Time.timeScale == 0f)
             return;
 
-        updateBoost(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift),
-            Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift));
+        updateBoost(controls.BoostHeld, controls.BoostPressed);
 
-        if (Input.GetKeyDown(KeyCode.Q))
-            Dodge(-1);
-        else if (Input.GetKeyDown(KeyCode.E))
-            Dodge(1);
+        if (controls.Dodge != 0)
+            Dodge(controls.Dodge);
     }
 
     private void updateBoost(bool held, bool pressed)
     {
-        // An empty meter ends the boost until the key is pressed again.
+        // An empty meter ends the boost until it is pressed again.
         if (IsBoosting)
             IsBoosting = held && BoostEnergy > 0f;
         else

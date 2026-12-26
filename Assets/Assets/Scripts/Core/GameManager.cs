@@ -24,6 +24,7 @@ public class GameManager : MonoBehaviour
     }
 
     public bool IsGameOver => isGameOver;
+    public bool IsPaused => isPaused;
 
     // Survives scene reloads, so a restart goes straight back into the flight instead of the title screen.
     private static bool skipTitle;
@@ -53,10 +54,8 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (isGameOver || IsChapterComplete || !HasStarted)
-            return;
-
-        if (Input.GetKeyDown(KeyCode.Space))
+        // Escape is also the back button on Android.
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape))
         {
             TogglePause();
         }
@@ -73,6 +72,9 @@ public class GameManager : MonoBehaviour
 
     public void TogglePause()
     {
+        if (isGameOver || IsChapterComplete || !HasStarted)
+            return;
+
         isPaused = !isPaused;
 
         //Time.timeScale = isPaused ? 0f : 1f;
