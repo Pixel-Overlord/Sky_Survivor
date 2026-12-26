@@ -12,6 +12,7 @@ public class ScoreController : MonoBehaviour
     private bool canPlay = true;
 
     private int score = 0;
+    private int shownScore = -1;
 
     public int Score => score;
 
@@ -63,6 +64,10 @@ public class ScoreController : MonoBehaviour
             score -= 1;
         }
 
-        scoreText.text = "Score : " + score;
+        if (score != shownScore)
+        {
+            shownScore = score;
+            scoreText.text = "Score : " + score;
+        }
     }
 }

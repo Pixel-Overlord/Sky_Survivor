@@ -61,6 +61,13 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // A call or a switch to another app must not fly the ship into a wall.
+    private void OnApplicationPause(bool leavingApp)
+    {
+        if (leavingApp && Application.isMobilePlatform && !isPaused)
+            TogglePause();
+    }
+
     public void GameOver()
     {
         if (isGameOver || IsChapterComplete)

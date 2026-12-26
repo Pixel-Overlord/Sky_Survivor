@@ -207,6 +207,9 @@ public class TitleScreen : MonoBehaviour
             LeaveControls();
         else if (Input.GetKeyDown(KeyCode.Escape) && page == Page.Story)
             LeaveStory();
+        // Android's back button leaves the game from the title.
+        else if (Input.GetKeyDown(KeyCode.Escape) && page == Page.Title && Application.isMobilePlatform)
+            Application.Quit();
     }
 
     private void UpdateStory(float dt)
